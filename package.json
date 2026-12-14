@@ -39,8 +39,11 @@
         "README.md",
         "LICENSE.txt"
     ],
+    "publishConfig": {
+        "access": "public"
+    },
     "peerDependencies": {
-        "@antlr-ng/antlr-ng": "^2.0.0"
+        "@antlr-ng/antlr-ng": "2.0.0"
     },
     "devDependencies": {
         "@antlr-ng/antlr-ng": "file:../antlr-ng",
