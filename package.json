@@ -1,5 +1,5 @@
 {
-    "name": "antlr-ng-default-generators",
+    "name": "@antlr-ng/antlr-ng-default-generators",
     "version": "1.0.0",
     "description": "Default target generators for antlr-ng",
     "type": "module",
@@ -25,7 +25,7 @@
         "swift",
         "php"
     ],
-    "license": "MIT",
+    "license": "BSD-3-Clause",
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "exports": {

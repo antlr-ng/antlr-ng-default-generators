@@ -8,9 +8,6 @@ import {
     type OptionalBlockAST, OutputModelObjects,
 } from "@antlr-ng/antlr-ng";
 
-/** The constructor type of OutputModelObject class. Used in the source op lookup map. */
-export type OutputModelObjectConstructor = new (...args: unknown[]) => OutputModelObjects.OutputModelObject;
-
 export class TypeScriptTargetGenerator extends GeneratorBase {
     public static readonly language = "TypeScript";
     public static readonly languageSpecifiers = ["typescript", "ts"];

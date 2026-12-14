@@ -1,3 +1,9 @@
+<p align="center">
+<img src="https://raw.githubusercontent.com/antlr-ng/antlr-ng/main/docs/antlr-ng-logo4.svg" title="ANTLR Next Generation" alt="antlr-ng the parser generator" height="200"/><br/>
+<label style="font-size: 90%">Part of the Next Generation ANTLR Project</label>
+</p>
+<hr />
+
 # antlr-ng Default Target Generators
 
 This package contains the default target generators for [antlr-ng](https://www.antlr-ng.org/).
@@ -5,7 +11,7 @@ This package contains the default target generators for [antlr-ng](https://www.a
 ## Installation
 
 ```bash
-npm install antlr-ng-default-generators
+npm install @antlr-ng/antlr-ng-default-generators
 ```
 
 The package requires `@antlr-ng/antlr-ng` as a peer dependency and uses the same copy of the tool as the application.
@@ -14,7 +20,7 @@ Add the generators to an antlr-ng config file:
 
 ```typescript
 import { defineConfig } from "@antlr-ng/antlr-ng";
-import { JavaTargetGenerator, TypeScriptTargetGenerator } from "antlr-ng-default-generators";
+import { JavaTargetGenerator, TypeScriptTargetGenerator } from "@antlr-ng/antlr-ng-default-generators";
 
 export default defineConfig({
     grammarFiles: ["MyGrammar.g4"],

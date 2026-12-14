@@ -1,8 +1,8 @@
-# GitHub Copilot Instructions for antlr-ng-default-generators
+# GitHub Copilot Instructions for @antlr-ng/antlr-ng-default-generators
 
 ## Project Overview
 
-antlr-ng-default-generators is the NPM package with the default target generators for [antlr-ng](https://www.antlr-ng.org/). The TypeScript classes render parser, lexer, listener and visitor code for 9 target languages: TypeScript, Java, C++, C#, Go, Python3, Dart, Swift, and PHP.
+@antlr-ng/antlr-ng-default-generators is the NPM package with the default target generators for [antlr-ng](https://www.antlr-ng.org/). The TypeScript classes render parser, lexer, listener and visitor code for 9 target languages: TypeScript, Java, C++, C#, Go, Python3, Dart, Swift, and PHP.
 
 **Key characteristics:**
 - The generators were converted from the StringTemplate templates of ANTLR4 and produce the same output as the old ST4 based generation

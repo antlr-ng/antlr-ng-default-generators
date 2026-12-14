@@ -11,4 +11,4 @@ export { JavaTargetGenerator } from "./JavaTargetGenerator.js";
 export { PHPTargetGenerator } from "./PHPTargetGenerator.js";
 export { Python3TargetGenerator } from "./Python3TargetGenerator.js";
 export { SwiftTargetGenerator } from "./SwiftTargetGenerator.js";
-export { TypeScriptTargetGenerator, type OutputModelObjectConstructor } from "./TypeScriptTargetGenerator.js";
+export { TypeScriptTargetGenerator } from "./TypeScriptTargetGenerator.js";
