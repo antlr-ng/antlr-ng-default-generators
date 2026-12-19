@@ -61,12 +61,12 @@ describe("TestJavaCodeGeneration", () => {
         const grammar = new Grammar(
             "grammar T;\n" +
             "a : ID ;\n" +
-            "ID : [a-z]+ ;\n");
+            "ID : [a-z]+ ;\n", undefined, fileSystem);
         grammar.fileName = "T.g4";
         grammar.tool.process(grammar, config, true);
         expect(grammar.tool.getNumErrors()).toBe(0);
 
-        const files = fileSystem.readdirSync("/java-spec-out") as string[];
+        const files = fileSystem.readdirSync("/java-spec-out");
         expect(files).toContain("TParser.java");
         expect(files).toContain("TLexer.java");
         expect(files).toContain("TListener.java");
@@ -74,7 +74,7 @@ describe("TestJavaCodeGeneration", () => {
         expect(files).toContain("TVisitor.java");
         expect(files).toContain("TBaseVisitor.java");
 
-        const parser = fileSystem.readFileSync("/java-spec-out/TParser.java", "utf-8") as string;
+        const parser = fileSystem.readFileSync("/java-spec-out/TParser.java", "utf-8");
         expect(parser).toContain("// Generated from T.g4 by antlr-ng");
         expect(parser).toContain("package org.example.pkg;");
         expect(parser).toContain("import org.antlr.v4.runtime.*;");
@@ -86,27 +86,27 @@ describe("TestJavaCodeGeneration", () => {
         expect(parser).toContain("if ( listener instanceof TListener ) ((TListener)listener).enterA(this);");
         expect(parser).toContain("public ATN getATN() { return _ATN; }");
 
-        const lexer = fileSystem.readFileSync("/java-spec-out/TLexer.java", "utf-8") as string;
+        const lexer = fileSystem.readFileSync("/java-spec-out/TLexer.java", "utf-8");
         expect(lexer).toContain("package org.example.pkg;");
         expect(lexer).toContain("public class TLexer extends Lexer {");
         expect(lexer).toContain("ID=1;");
         expect(lexer).toContain("public TLexer(CharStream input) {");
 
-        const listener = fileSystem.readFileSync("/java-spec-out/TListener.java", "utf-8") as string;
+        const listener = fileSystem.readFileSync("/java-spec-out/TListener.java", "utf-8");
         expect(listener).toContain("package org.example.pkg;");
         expect(listener).toContain("public interface TListener extends ParseTreeListener {");
         expect(listener).toContain("void enterA(TParser.AContext ctx);");
 
-        const baseListener = fileSystem.readFileSync("/java-spec-out/TBaseListener.java", "utf-8") as string;
+        const baseListener = fileSystem.readFileSync("/java-spec-out/TBaseListener.java", "utf-8");
         expect(baseListener).toContain("public class TBaseListener implements TListener {");
         expect(baseListener).toContain("@Override public void exitA(TParser.AContext ctx) { }");
         expect(baseListener).toContain("@Override public void visitErrorNode(ErrorNode node) { }");
 
-        const visitor = fileSystem.readFileSync("/java-spec-out/TVisitor.java", "utf-8") as string;
+        const visitor = fileSystem.readFileSync("/java-spec-out/TVisitor.java", "utf-8");
         expect(visitor).toContain("public interface TVisitor<T> extends ParseTreeVisitor<T> {");
         expect(visitor).toContain("T visitA(TParser.AContext ctx);");
 
-        const baseVisitor = fileSystem.readFileSync("/java-spec-out/TBaseVisitor.java", "utf-8") as string;
+        const baseVisitor = fileSystem.readFileSync("/java-spec-out/TBaseVisitor.java", "utf-8");
         expect(baseVisitor).toContain("public class TBaseVisitor<T> extends AbstractParseTreeVisitor<T> " +
             "implements TVisitor<T> {");
         expect(baseVisitor).toContain("@Override public T visitA(TParser.AContext ctx) { return visitChildren(ctx); }");

@@ -58,12 +58,12 @@ describe("TestSwiftCodeGeneration", () => {
         const grammar = new Grammar(
             "grammar T;\n" +
             "a : ID ;\n" +
-            "ID : [a-z]+ ;\n");
+            "ID : [a-z]+ ;\n", undefined, fileSystem);
         grammar.fileName = "T.g4";
         grammar.tool.process(grammar, config, true);
         expect(grammar.tool.getNumErrors()).toBe(0);
 
-        const files = fileSystem.readdirSync("/swift-spec-out") as string[];
+        const files = fileSystem.readdirSync("/swift-spec-out");
         expect(files).toContain("TParser.swift");
         expect(files).toContain("TLexer.swift");
         expect(files).toContain("TListener.swift");
@@ -71,7 +71,7 @@ describe("TestSwiftCodeGeneration", () => {
         expect(files).toContain("TVisitor.swift");
         expect(files).toContain("TBaseVisitor.swift");
 
-        const parser = fileSystem.readFileSync("/swift-spec-out/TParser.swift", "utf-8") as string;
+        const parser = fileSystem.readFileSync("/swift-spec-out/TParser.swift", "utf-8");
         expect(parser).toContain("// Generated from T.g4 by antlr-ng");
         expect(parser).toContain("import Antlr4");
         expect(parser).toContain("open class TParser: Parser {");
@@ -84,24 +84,24 @@ describe("TestSwiftCodeGeneration", () => {
         // Swift has no packages, the option is ignored.
         expect(parser).not.toContain("MyPkg");
 
-        const lexer = fileSystem.readFileSync("/swift-spec-out/TLexer.swift", "utf-8") as string;
+        const lexer = fileSystem.readFileSync("/swift-spec-out/TLexer.swift", "utf-8");
         expect(lexer).toContain("open class TLexer: Lexer {");
         expect(lexer).toContain("static let ID=1");
         expect(lexer).toContain("required init(_ input: CharStream) {");
 
-        const listener = fileSystem.readFileSync("/swift-spec-out/TListener.swift", "utf-8") as string;
+        const listener = fileSystem.readFileSync("/swift-spec-out/TListener.swift", "utf-8");
         expect(listener).toContain("public protocol TListener: ParseTreeListener {");
         expect(listener).toContain("func enterA(_ ctx: TParser.AContext)");
 
-        const baseListener = fileSystem.readFileSync("/swift-spec-out/TBaseListener.swift", "utf-8") as string;
+        const baseListener = fileSystem.readFileSync("/swift-spec-out/TBaseListener.swift", "utf-8");
         expect(baseListener).toContain("open class TBaseListener: TListener {");
         expect(baseListener).toContain("open func exitA(_ ctx: TParser.AContext) { }");
 
-        const visitor = fileSystem.readFileSync("/swift-spec-out/TVisitor.swift", "utf-8") as string;
+        const visitor = fileSystem.readFileSync("/swift-spec-out/TVisitor.swift", "utf-8");
         expect(visitor).toContain("open class TVisitor<T>: ParseTreeVisitor<T> {");
         expect(visitor).toContain("open func visitA(_ ctx: TParser.AContext) -> T {");
 
-        const baseVisitor = fileSystem.readFileSync("/swift-spec-out/TBaseVisitor.swift", "utf-8") as string;
+        const baseVisitor = fileSystem.readFileSync("/swift-spec-out/TBaseVisitor.swift", "utf-8");
         expect(baseVisitor).toContain("open class TBaseVisitor<T>: AbstractParseTreeVisitor<T> {");
         expect(baseVisitor).toContain("open func visitA(_ ctx: TParser.AContext) -> T? { return visitChildren(ctx) }");
     });

@@ -59,12 +59,12 @@ describe("TestDartCodeGeneration", () => {
         const grammar = new Grammar(
             "grammar T;\n" +
             "a : ID ;\n" +
-            "ID : [a-z]+ ;\n");
+            "ID : [a-z]+ ;\n", undefined, fileSystem);
         grammar.fileName = "T.g4";
         grammar.tool.process(grammar, config, true);
         expect(grammar.tool.getNumErrors()).toBe(0);
 
-        const files = fileSystem.readdirSync("/dart-spec-out") as string[];
+        const files = fileSystem.readdirSync("/dart-spec-out");
         expect(files).toContain("TParser.dart");
         expect(files).toContain("TLexer.dart");
         expect(files).toContain("TListener.dart");
@@ -72,7 +72,7 @@ describe("TestDartCodeGeneration", () => {
         expect(files).toContain("TVisitor.dart");
         expect(files).toContain("TBaseVisitor.dart");
 
-        const parser = fileSystem.readFileSync("/dart-spec-out/TParser.dart", "utf-8") as string;
+        const parser = fileSystem.readFileSync("/dart-spec-out/TParser.dart", "utf-8");
         expect(parser.startsWith("// Generated from T.g4 by antlr-ng")).toBe(true);
         expect(parser).toContain("// ignore_for_file: unused_import, unused_local_variable, prefer_single_quotes");
         expect(parser).toContain("import 'package:antlr4/antlr4.dart';");
@@ -102,7 +102,7 @@ describe("TestDartCodeGeneration", () => {
         expect(parser).toContain("if (visitor is TVisitor<T>) {");
         expect(parser).toContain("return visitor.visitA(this);");
 
-        const lexer = fileSystem.readFileSync("/dart-spec-out/TLexer.dart", "utf-8") as string;
+        const lexer = fileSystem.readFileSync("/dart-spec-out/TLexer.dart", "utf-8");
         expect(lexer).toContain("class TLexer extends Lexer {");
         expect(lexer).toContain("TOKEN_ID = 1;");
         expect(lexer).toContain("'DEFAULT_TOKEN_CHANNEL', 'HIDDEN'");
@@ -110,22 +110,22 @@ describe("TestDartCodeGeneration", () => {
         expect(lexer).toContain("interpreter = LexerATNSimulator(_ATN, _decisionToDFA, _sharedContextCache, " +
             "recog: this);");
 
-        const listener = fileSystem.readFileSync("/dart-spec-out/TListener.dart", "utf-8") as string;
+        const listener = fileSystem.readFileSync("/dart-spec-out/TListener.dart", "utf-8");
         expect(listener).toContain("import 'TParser.dart';");
         expect(listener).toContain("abstract class TListener extends ParseTreeListener {");
         expect(listener).toContain("/// Enter a parse tree produced by [TParser.a].");
         expect(listener).toContain("void enterA(AContext ctx);");
 
-        const baseListener = fileSystem.readFileSync("/dart-spec-out/TBaseListener.dart", "utf-8") as string;
+        const baseListener = fileSystem.readFileSync("/dart-spec-out/TBaseListener.dart", "utf-8");
         expect(baseListener).toContain("class TBaseListener implements TListener {");
         expect(baseListener).toContain("void exitA(AContext ctx) {}");
         expect(baseListener).toContain("void visitErrorNode(ErrorNode node) {}");
 
-        const visitor = fileSystem.readFileSync("/dart-spec-out/TVisitor.dart", "utf-8") as string;
+        const visitor = fileSystem.readFileSync("/dart-spec-out/TVisitor.dart", "utf-8");
         expect(visitor).toContain("abstract class TVisitor<T> extends ParseTreeVisitor<T> {");
         expect(visitor).toContain("T? visitA(AContext ctx);");
 
-        const baseVisitor = fileSystem.readFileSync("/dart-spec-out/TBaseVisitor.dart", "utf-8") as string;
+        const baseVisitor = fileSystem.readFileSync("/dart-spec-out/TBaseVisitor.dart", "utf-8");
         expect(baseVisitor).toContain("class TBaseVisitor<T> extends ParseTreeVisitor<T> implements TVisitor<T> {");
         expect(baseVisitor).toContain("T? visitA(AContext ctx) => visitChildren(ctx);");
     });

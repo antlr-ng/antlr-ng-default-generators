@@ -3,16 +3,12 @@
  * Licensed under the BSD 3-clause License. See License.txt in the project root for license information.
  */
 
-import { createFsFromVolume, Volume, type IFs } from "memfs";
-
 import {
-    defineConfig, Grammar, LexerGrammar, useFileSystem,
-    type ITargetGenerator, type IToolConfiguration,
+    defineConfig, Grammar, LexerGrammar, MemoryFileSystem,
+    type IFileSystem, type ITargetGenerator, type IToolConfiguration,
 } from "@antlr-ng/antlr-ng";
 
-const volume = new Volume();
-export const fileSystem: IFs = createFsFromVolume(volume);
-useFileSystem(fileSystem);
+export const fileSystem: IFileSystem = new MemoryFileSystem();
 
 let outputDirectoryCounter = 0;
 
@@ -46,7 +42,7 @@ const readRecognizer = (generator: ITargetGenerator, grammar: Grammar,
 
     const fileName = generator.getRecognizerFileName(false, grammar.getRecognizerName(), grammar.isLexer());
     try {
-        return fileSystem.readFileSync(`${outputDirectory}/${fileName}`, "utf-8") as string;
+        return fileSystem.readFileSync(`${outputDirectory}/${fileName}`, "utf-8");
     } finally {
         fileSystem.rmSync(outputDirectory, { recursive: true, force: true });
     }
@@ -65,7 +61,7 @@ export const generateParserCode = (generator: ITargetGenerator, grammarText: str
     config?: IToolConfiguration): string => {
     const outputDirectory = nextOutputDirectory();
     const runConfig = prepareConfig(generator, config, outputDirectory);
-    const grammar = new Grammar(grammarText);
+    const grammar = new Grammar(grammarText, undefined, fileSystem);
     grammar.tool.process(grammar, runConfig, true);
 
     return readRecognizer(generator, grammar, outputDirectory);
@@ -84,7 +80,7 @@ export const generateLexerCode = (generator: ITargetGenerator, grammarText: stri
     config?: IToolConfiguration): string => {
     const outputDirectory = nextOutputDirectory();
     const runConfig = prepareConfig(generator, config, outputDirectory);
-    const grammar = new LexerGrammar(grammarText);
+    const grammar = new LexerGrammar(grammarText, undefined, fileSystem);
     grammar.tool.process(grammar, runConfig, true);
 
     return readRecognizer(generator, grammar, outputDirectory);

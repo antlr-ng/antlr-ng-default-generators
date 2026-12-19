@@ -61,12 +61,12 @@ describe("TestPHPCodeGeneration", () => {
         const grammar = new Grammar(
             "grammar T;\n" +
             "a : ID ;\n" +
-            "ID : [a-z]+ ;\n");
+            "ID : [a-z]+ ;\n", undefined, fileSystem);
         grammar.fileName = "T.g4";
         grammar.tool.process(grammar, config, true);
         expect(grammar.tool.getNumErrors()).toBe(0);
 
-        const files = fileSystem.readdirSync("/php-spec-out") as string[];
+        const files = fileSystem.readdirSync("/php-spec-out");
         expect(files).toContain("TParser.php");
         expect(files).toContain("TLexer.php");
         expect(files).toContain("TListener.php");
@@ -74,7 +74,7 @@ describe("TestPHPCodeGeneration", () => {
         expect(files).toContain("TVisitor.php");
         expect(files).toContain("TBaseVisitor.php");
 
-        const parser = fileSystem.readFileSync("/php-spec-out/TParser.php", "utf-8") as string;
+        const parser = fileSystem.readFileSync("/php-spec-out/TParser.php", "utf-8");
         expect(parser.startsWith("<?php\n")).toBe(true);
         expect(parser).toContain("// Generated from T.g4 by antlr-ng");
         expect(parser).toContain("namespace My\\Pkg {");
@@ -88,18 +88,18 @@ describe("TestPHPCodeGeneration", () => {
         expect(parser).toContain("use My\\Pkg\\TListener;");
         expect(parser).toContain("class AContext extends ParserRuleContext");
 
-        const lexer = fileSystem.readFileSync("/php-spec-out/TLexer.php", "utf-8") as string;
+        const lexer = fileSystem.readFileSync("/php-spec-out/TLexer.php", "utf-8");
         expect(lexer).toContain("namespace My\\Pkg {");
         expect(lexer).toContain("final class TLexer extends Lexer");
         expect(lexer).toContain("public const ID = 1;");
         expect(lexer).toContain("RuntimeMetaData::checkVersion('4.13.2', RuntimeMetaData::VERSION);");
 
-        const listener = fileSystem.readFileSync("/php-spec-out/TListener.php", "utf-8") as string;
+        const listener = fileSystem.readFileSync("/php-spec-out/TListener.php", "utf-8");
         expect(listener).toContain("namespace My\\Pkg;");
         expect(listener).toContain("interface TListener extends ParseTreeListener {");
         expect(listener).toContain("public function enterA(Context\\AContext $context): void;");
 
-        const baseVisitor = fileSystem.readFileSync("/php-spec-out/TBaseVisitor.php", "utf-8") as string;
+        const baseVisitor = fileSystem.readFileSync("/php-spec-out/TBaseVisitor.php", "utf-8");
         expect(baseVisitor).toContain("class TBaseVisitor extends AbstractParseTreeVisitor implements TVisitor");
         expect(baseVisitor).toContain("public function visitA(Context\\AContext $context)");
     });

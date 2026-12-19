@@ -63,13 +63,13 @@ describe("Test built-in generators", () => {
 
         let grammarPath = fileURLToPath(new URL("../../grammars/MySQLLexer.g4", import.meta.url));
         let grammarText = await readFile(grammarPath, "utf8");
-        const lg = new LexerGrammar(grammarText);
+        const lg = new LexerGrammar(grammarText, undefined, fileSystem);
         lg.fileName = "MySQLLexer.g4";
         lg.tool.process(lg, configuration, true);
 
         grammarPath = fileURLToPath(new URL("../../grammars/MySQLParser.g4", import.meta.url));
         grammarText = await readFile(grammarPath, "utf8");
-        const g = new Grammar(grammarText);
+        const g = new Grammar(grammarText, undefined, fileSystem);
         g.fileName = "MySQLParser.g4";
         g.tool.process(g, configuration, true);
 
@@ -126,13 +126,13 @@ describe("Test built-in generators", () => {
 
         let grammarPath = fileURLToPath(new URL("../../grammars/MySQLLexer.g4", import.meta.url));
         let grammarText = await readFile(grammarPath, "utf8");
-        const lg = new LexerGrammar(grammarText);
+        const lg = new LexerGrammar(grammarText, undefined, fileSystem);
         lg.fileName = "MySQLLexer.g4";
         lg.tool.process(lg, configuration, true);
 
         grammarPath = fileURLToPath(new URL("../../grammars/MySQLParser.g4", import.meta.url));
         grammarText = await readFile(grammarPath, "utf8");
-        const g = new Grammar(grammarText);
+        const g = new Grammar(grammarText, undefined, fileSystem);
         g.fileName = "MySQLParser.g4";
         g.tool.process(g, configuration, true);
 
@@ -189,13 +189,13 @@ describe("Test built-in generators", () => {
 
         let grammarPath = fileURLToPath(new URL("../../grammars/MySQLLexer.g4", import.meta.url));
         let grammarText = await readFile(grammarPath, "utf8");
-        const lg = new LexerGrammar(grammarText);
+        const lg = new LexerGrammar(grammarText, undefined, fileSystem);
         lg.fileName = "MySQLLexer.g4";
         lg.tool.process(lg, configuration, true);
 
         grammarPath = fileURLToPath(new URL("../../grammars/MySQLParser.g4", import.meta.url));
         grammarText = await readFile(grammarPath, "utf8");
-        const g = new Grammar(grammarText);
+        const g = new Grammar(grammarText, undefined, fileSystem);
         g.fileName = "MySQLParser.g4";
         g.tool.process(g, configuration, true);
 
@@ -252,13 +252,13 @@ describe("Test built-in generators", () => {
 
         let grammarPath = fileURLToPath(new URL("../../grammars/MySQLLexer.g4", import.meta.url));
         let grammarText = await readFile(grammarPath, "utf8");
-        const lg = new LexerGrammar(grammarText);
+        const lg = new LexerGrammar(grammarText, undefined, fileSystem);
         lg.fileName = "MySQLLexer.g4";
         lg.tool.process(lg, configuration, true);
 
         grammarPath = fileURLToPath(new URL("../../grammars/MySQLParser.g4", import.meta.url));
         grammarText = await readFile(grammarPath, "utf8");
-        const g = new Grammar(grammarText);
+        const g = new Grammar(grammarText, undefined, fileSystem);
         g.fileName = "MySQLParser.g4";
         g.tool.process(g, configuration, true);
 
@@ -316,13 +316,13 @@ describe("Test built-in generators", () => {
 
         let grammarPath = fileURLToPath(new URL("../../grammars/MySQLLexer.g4", import.meta.url));
         let grammarText = await readFile(grammarPath, "utf8");
-        const lg = new LexerGrammar(grammarText);
+        const lg = new LexerGrammar(grammarText, undefined, fileSystem);
         lg.fileName = "MySQLLexer.g4";
         lg.tool.process(lg, configuration, true);
 
         grammarPath = fileURLToPath(new URL("../../grammars/MySQLParser.g4", import.meta.url));
         grammarText = await readFile(grammarPath, "utf8");
-        const g = new Grammar(grammarText);
+        const g = new Grammar(grammarText, undefined, fileSystem);
         g.fileName = "MySQLParser.g4";
         g.tool.process(g, configuration, true);
 
@@ -379,13 +379,13 @@ describe("Test built-in generators", () => {
 
         let grammarPath = fileURLToPath(new URL("../../grammars/MySQLLexer.g4", import.meta.url));
         let grammarText = await readFile(grammarPath, "utf8");
-        const lg = new LexerGrammar(grammarText);
+        const lg = new LexerGrammar(grammarText, undefined, fileSystem);
         lg.fileName = "MySQLLexer.g4";
         lg.tool.process(lg, configuration, true);
 
         grammarPath = fileURLToPath(new URL("../../grammars/MySQLParser.g4", import.meta.url));
         grammarText = await readFile(grammarPath, "utf8");
-        const g = new Grammar(grammarText);
+        const g = new Grammar(grammarText, undefined, fileSystem);
         g.fileName = "MySQLParser.g4";
         g.tool.process(g, configuration, true);
 
@@ -442,13 +442,13 @@ describe("Test built-in generators", () => {
 
         let grammarPath = fileURLToPath(new URL("../../grammars/MySQLLexer.g4", import.meta.url));
         let grammarText = await readFile(grammarPath, "utf8");
-        const lg = new LexerGrammar(grammarText);
+        const lg = new LexerGrammar(grammarText, undefined, fileSystem);
         lg.fileName = "MySQLLexer.g4";
         lg.tool.process(lg, configuration, true);
 
         grammarPath = fileURLToPath(new URL("../../grammars/MySQLParser.g4", import.meta.url));
         grammarText = await readFile(grammarPath, "utf8");
-        const g = new Grammar(grammarText);
+        const g = new Grammar(grammarText, undefined, fileSystem);
         g.fileName = "MySQLParser.g4";
         g.tool.process(g, configuration, true);
 
@@ -505,13 +505,13 @@ describe("Test built-in generators", () => {
 
         let grammarPath = fileURLToPath(new URL("../../grammars/MySQLLexer.g4", import.meta.url));
         let grammarText = await readFile(grammarPath, "utf8");
-        const lg = new LexerGrammar(grammarText);
+        const lg = new LexerGrammar(grammarText, undefined, fileSystem);
         lg.fileName = "MySQLLexer.g4";
         lg.tool.process(lg, configuration, true);
 
         grammarPath = fileURLToPath(new URL("../../grammars/MySQLParser.g4", import.meta.url));
         grammarText = await readFile(grammarPath, "utf8");
-        const g = new Grammar(grammarText);
+        const g = new Grammar(grammarText, undefined, fileSystem);
         g.fileName = "MySQLParser.g4";
         g.tool.process(g, configuration, true);
 
@@ -568,13 +568,13 @@ describe("Test built-in generators", () => {
 
         let grammarPath = fileURLToPath(new URL("../../grammars/MySQLLexer.g4", import.meta.url));
         let grammarText = await readFile(grammarPath, "utf8");
-        const lg = new LexerGrammar(grammarText);
+        const lg = new LexerGrammar(grammarText, undefined, fileSystem);
         lg.fileName = "MySQLLexer.g4";
         lg.tool.process(lg, configuration, true);
 
         grammarPath = fileURLToPath(new URL("../../grammars/MySQLParser.g4", import.meta.url));
         grammarText = await readFile(grammarPath, "utf8");
-        const g = new Grammar(grammarText);
+        const g = new Grammar(grammarText, undefined, fileSystem);
         g.fileName = "MySQLParser.g4";
         g.tool.process(g, configuration, true);
 

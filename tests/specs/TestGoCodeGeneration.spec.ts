@@ -84,12 +84,12 @@ describe("TestGoCodeGeneration", () => {
         const grammar = new Grammar(
             "grammar T;\n" +
             "a : ID ;\n" +
-            "ID : [a-z]+ ;\n");
+            "ID : [a-z]+ ;\n", undefined, fileSystem);
         grammar.fileName = "T.g4";
         grammar.tool.process(grammar, config, true);
         expect(grammar.tool.getNumErrors()).toBe(0);
 
-        const files = fileSystem.readdirSync("/go-spec-out") as string[];
+        const files = fileSystem.readdirSync("/go-spec-out");
         expect(files).toContain("t_parser.go");
         expect(files).toContain("t_lexer.go");
         expect(files).toContain("t_listener.go");
@@ -97,22 +97,22 @@ describe("TestGoCodeGeneration", () => {
         expect(files).toContain("t_visitor.go");
         expect(files).toContain("t_base_visitor.go");
 
-        const parser = fileSystem.readFileSync("/go-spec-out/t_parser.go", "utf-8") as string;
+        const parser = fileSystem.readFileSync("/go-spec-out/t_parser.go", "utf-8");
         expect(parser.startsWith("// Code generated from T.g4 by antlr-ng")).toBe(true);
         expect(parser).toContain("package mypkg // T");
         expect(parser).toContain("func NewTParser(input antlr.TokenStream) *TParser {");
         expect(parser).toContain("func (p *TParser) A() (localctx IAContext) {");
 
-        const lexer = fileSystem.readFileSync("/go-spec-out/t_lexer.go", "utf-8") as string;
+        const lexer = fileSystem.readFileSync("/go-spec-out/t_lexer.go", "utf-8");
         expect(lexer).toContain("package mypkg");
         expect(lexer).toContain("func NewTLexer(input antlr.CharStream) *TLexer {");
         expect(lexer).toContain("const TLexerID = 1");
 
-        const listener = fileSystem.readFileSync("/go-spec-out/t_listener.go", "utf-8") as string;
+        const listener = fileSystem.readFileSync("/go-spec-out/t_listener.go", "utf-8");
         expect(listener).toContain("type TListener interface {");
         expect(listener).toContain("EnterA(c *AContext)");
 
-        const baseVisitor = fileSystem.readFileSync("/go-spec-out/t_base_visitor.go", "utf-8") as string;
+        const baseVisitor = fileSystem.readFileSync("/go-spec-out/t_base_visitor.go", "utf-8");
         expect(baseVisitor).toContain("func (v *BaseTVisitor) VisitA(ctx *AContext) interface{} {");
     });
 

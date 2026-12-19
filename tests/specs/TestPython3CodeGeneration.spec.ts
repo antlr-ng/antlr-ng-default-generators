@@ -60,18 +60,18 @@ describe("TestPython3CodeGeneration", () => {
         const grammar = new Grammar(
             "grammar T;\n" +
             "a : ID ;\n" +
-            "ID : [a-z]+ ;\n");
+            "ID : [a-z]+ ;\n", undefined, fileSystem);
         grammar.fileName = "T.g4";
         grammar.tool.process(grammar, config, true);
         expect(grammar.tool.getNumErrors()).toBe(0);
 
-        const files = fileSystem.readdirSync("/python3-spec-out") as string[];
+        const files = fileSystem.readdirSync("/python3-spec-out");
         expect(files).toContain("TParser.py");
         expect(files).toContain("TLexer.py");
         expect(files).toContain("TListener.py");
         expect(files).toContain("TVisitor.py");
 
-        const parser = fileSystem.readFileSync("/python3-spec-out/TParser.py", "utf-8") as string;
+        const parser = fileSystem.readFileSync("/python3-spec-out/TParser.py", "utf-8");
         expect(parser.startsWith("# Generated from T.g4 by antlr-ng")).toBe(true);
         expect(parser).toContain("# encoding: utf-8\nfrom antlr4 import *\n");
         expect(parser).toContain("def serializedATN():\n    return [\n");
@@ -103,7 +103,7 @@ describe("TestPython3CodeGeneration", () => {
             "            localctx.exception = re\n");
         expect(parser).toContain("        finally:\n            self.exitRule()\n        return localctx\n");
 
-        const lexer = fileSystem.readFileSync("/python3-spec-out/TLexer.py", "utf-8") as string;
+        const lexer = fileSystem.readFileSync("/python3-spec-out/TLexer.py", "utf-8");
         expect(lexer).toContain("class TLexer(Lexer):\n");
         expect(lexer).toContain("    ID = 1\n");
         expect(lexer).toContain("    channelNames = [ u\"DEFAULT_TOKEN_CHANNEL\", u\"HIDDEN\" ]\n");
@@ -113,7 +113,7 @@ describe("TestPython3CodeGeneration", () => {
         expect(lexer).toContain("self._interp = LexerATNSimulator(self, self.atn, self.decisionsToDFA, " +
             "PredictionContextCache())\n");
 
-        const listener = fileSystem.readFileSync("/python3-spec-out/TListener.py", "utf-8") as string;
+        const listener = fileSystem.readFileSync("/python3-spec-out/TListener.py", "utf-8");
         expect(listener).toContain("if \".\" in __name__:\n    from .TParser import TParser\nelse:\n" +
             "    from TParser import TParser\n");
         expect(listener).toContain("class TListener(ParseTreeListener):\n");
@@ -121,7 +121,7 @@ describe("TestPython3CodeGeneration", () => {
         expect(listener).toContain("    def exitA(self, ctx:TParser.AContext):\n        pass\n");
         expect(listener.endsWith("del TParser\n")).toBe(true);
 
-        const visitor = fileSystem.readFileSync("/python3-spec-out/TVisitor.py", "utf-8") as string;
+        const visitor = fileSystem.readFileSync("/python3-spec-out/TVisitor.py", "utf-8");
         expect(visitor).toContain("class TVisitor(ParseTreeVisitor):\n");
         expect(visitor).toContain("    def visitA(self, ctx:TParser.AContext):\n" +
             "        return self.visitChildren(ctx)\n");

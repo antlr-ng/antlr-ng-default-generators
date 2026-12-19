@@ -19,7 +19,7 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
     public readonly languageSpecifiers = TypeScriptTargetGenerator.languageSpecifiers;
 
     public readonly codeFileExtension = ".ts";
-    public override readonly lexerRuleContext = "antlr.ParserRuleContext";
+    public override readonly lexerRuleContext = "antlr.ParserRuleContext | null";
 
     public override readonly inlineTestSetWordSize = 32;
 
@@ -1770,9 +1770,7 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
 
             for (const f of lexer.actionFuncs.values()) {
                 block.push(`    case ${f.ruleIndex}:`);
-
-                const cast = lexer.modes.length === 0 ? ` as ${f.ctxType}` : "";
-                block.push(`        this.${f.name}_action(localContext${cast}, actionIndex);`);
+                block.push(`        this.${f.name}_action(localContext, actionIndex);`);
                 block.push(`        break;`);
             }
 
@@ -1795,8 +1793,7 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
             const funcs: Lines = [];
             lexer.sempredFuncs.forEach((f) => {
                 result.push(`        case ${f.ruleIndex}:`);
-                result.push(`            return this.${f.name}_sempred(localContext` +
-                    `${lexer.modes.length === 0 ? "as " + f.ctxType : ""}, predIndex);`);
+                result.push(`            return this.${f.name}_sempred(localContext, predIndex);`);
 
                 funcs.push(...this.renderRuleSempredFunction(f));
             });
