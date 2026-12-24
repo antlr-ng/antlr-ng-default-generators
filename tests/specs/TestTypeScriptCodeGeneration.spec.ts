@@ -28,7 +28,9 @@ const generateLexer = (grammarText: string): string => {
     grammar.tool.process(grammar, configuration, true);
     expect(grammar.tool.getNumErrors()).toBe(0);
 
-    const fileName = generator.getRecognizerFileName(false, grammar.getRecognizerName());
+    const fileName = generator.getRecognizerFileName({
+        forDeclarationFile: false, recognizerName: grammar.getRecognizerName(),
+    });
     const code = fileSystem.readFileSync(`/out/${fileName}`);
     fileSystem.rmSync("/out", { recursive: true, force: true });
 

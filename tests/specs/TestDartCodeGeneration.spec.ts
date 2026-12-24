@@ -384,8 +384,20 @@ describe("TestDartCodeGeneration", () => {
         expect(code).toContain("case 1: return true // trailing comment\n;");
 
         // The test driver calls the escaped start rule.
-        const driver = dartGenerator.renderTestFile("K", "KLexer", "KParser", "default", false, false, false, false,
-            false, false, "LL", true);
+        const driver = dartGenerator.renderTestFile({
+            grammarName: "K",
+            lexerName: "KLexer",
+            parserName: "KParser",
+            parserStartRuleName: "default",
+            showDiagnosticErrors: false,
+            traceATN: false,
+            profile: false,
+            showDFA: false,
+            useListener: false,
+            useVisitor: false,
+            predictionMode: "LL",
+            buildParseTree: true,
+        });
         expect(driver).toContain("ParserRuleContext tree = parser.default_();");
     });
 

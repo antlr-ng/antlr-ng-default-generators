@@ -470,8 +470,20 @@ describe("TestPython3CodeGeneration", () => {
             "            pass\n");
 
         // The test driver calls the escaped start rule.
-        const driver = pythonGenerator.renderTestFile("K", "KLexer", "KParser", "async", false, false, false, false,
-            false, false, "LL", true);
+        const driver = pythonGenerator.renderTestFile({
+            grammarName: "K",
+            lexerName: "KLexer",
+            parserName: "KParser",
+            parserStartRuleName: "async",
+            showDiagnosticErrors: false,
+            traceATN: false,
+            profile: false,
+            showDFA: false,
+            useListener: false,
+            useVisitor: false,
+            predictionMode: "LL",
+            buildParseTree: true,
+        });
         expect(driver).toContain("    tree = parser.async_()\n");
     });
 });

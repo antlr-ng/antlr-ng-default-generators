@@ -10,6 +10,18 @@ import {
 
 export const fileSystem: IFileSystem = new MemoryFileSystem();
 
+/**
+ * Joins values to a comma separated list inside square brackets.
+ *
+ * @param values The values to join.
+ * @param separator The separator between the values.
+ *
+ * @returns The formatted list.
+ */
+export const convertArrayToString = <T>(values: T[], separator = ", "): string => {
+    return `[${values.join(separator)}]`;
+};
+
 let outputDirectoryCounter = 0;
 
 const nextOutputDirectory = (): string => {
@@ -40,7 +52,11 @@ const readRecognizer = (generator: ITargetGenerator, grammar: Grammar,
         throw new Error(`Code generation for ${grammar.name} reported ${grammar.tool.getNumErrors()} errors.`);
     }
 
-    const fileName = generator.getRecognizerFileName(false, grammar.getRecognizerName(), grammar.isLexer());
+    const fileName = generator.getRecognizerFileName({
+        forDeclarationFile: false,
+        recognizerName: grammar.getRecognizerName(),
+        isLexer: grammar.isLexer(),
+    });
     try {
         return fileSystem.readFileSync(`${outputDirectory}/${fileName}`, "utf-8");
     } finally {

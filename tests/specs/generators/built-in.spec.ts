@@ -263,8 +263,12 @@ describe("Test built-in generators", () => {
         g.tool.process(g, configuration, true);
 
         // Go uses its own file naming scheme (e.g. mysql_lexer.go), so we ask the generator for the names.
-        await copyFile(goGenerator.getRecognizerFileName(false, "MySQLLexer"), targetDir);
-        await copyFile(goGenerator.getRecognizerFileName(false, "MySQLParser"), targetDir);
+        await copyFile(goGenerator.getRecognizerFileName({
+            forDeclarationFile: false, recognizerName: "MySQLLexer",
+        }), targetDir);
+        await copyFile(goGenerator.getRecognizerFileName({
+            forDeclarationFile: false, recognizerName: "MySQLParser",
+        }), targetDir);
 
         if (configuration.generationOptions.generateListener) {
             await copyFile(goGenerator.getListenerFileName(false, "MySQLParser"), targetDir);

@@ -57,21 +57,39 @@ const generateLexer = (grammarText: string): string => {
 
 describe("TestGoCodeGeneration", () => {
     it("File names", () => {
-        expect(goGenerator.getRecognizerFileName(false, "MySQLParser")).toBe("mysql_parser.go");
-        expect(goGenerator.getRecognizerFileName(false, "MySQLLexer")).toBe("mysql_lexer.go");
-        expect(goGenerator.getRecognizerFileName(false, "ExprParser")).toBe("expr_parser.go");
+        expect(goGenerator.getRecognizerFileName({
+            forDeclarationFile: false, recognizerName: "MySQLParser",
+        })).toBe("mysql_parser.go");
+        expect(goGenerator.getRecognizerFileName({
+            forDeclarationFile: false, recognizerName: "MySQLLexer",
+        })).toBe("mysql_lexer.go");
+        expect(goGenerator.getRecognizerFileName({
+            forDeclarationFile: false, recognizerName: "ExprParser",
+        })).toBe("expr_parser.go");
 
         // The recognizer names of lexer and parser grammars have no suffix. The kind decides, like in ANTLR4, and only
         // the matching suffix is removed.
-        expect(goGenerator.getRecognizerFileName(false, "Expr", true)).toBe("expr_lexer.go");
-        expect(goGenerator.getRecognizerFileName(false, "Expr", false)).toBe("expr_parser.go");
-        expect(goGenerator.getRecognizerFileName(false, "ExprLexer", true)).toBe("expr_lexer.go");
-        expect(goGenerator.getRecognizerFileName(false, "ExprParser", false)).toBe("expr_parser.go");
-        expect(goGenerator.getRecognizerFileName(false, "TokensParser", true)).toBe("tokensparser_lexer.go");
+        expect(goGenerator.getRecognizerFileName({
+            forDeclarationFile: false, recognizerName: "Expr", isLexer: true,
+        })).toBe("expr_lexer.go");
+        expect(goGenerator.getRecognizerFileName({
+            forDeclarationFile: false, recognizerName: "Expr", isLexer: false,
+        })).toBe("expr_parser.go");
+        expect(goGenerator.getRecognizerFileName({
+            forDeclarationFile: false, recognizerName: "ExprLexer", isLexer: true,
+        })).toBe("expr_lexer.go");
+        expect(goGenerator.getRecognizerFileName({
+            forDeclarationFile: false, recognizerName: "ExprParser", isLexer: false,
+        })).toBe("expr_parser.go");
+        expect(goGenerator.getRecognizerFileName({
+            forDeclarationFile: false, recognizerName: "TokensParser", isLexer: true,
+        })).toBe("tokensparser_lexer.go");
 
         // Without the kind, a name without suffix is a parser, also right after rendering a lexer.
         generateLexer("lexer grammar Expr;\nID : [a-z]+ ;");
-        expect(goGenerator.getRecognizerFileName(false, "Expr")).toBe("expr_parser.go");
+        expect(goGenerator.getRecognizerFileName({
+            forDeclarationFile: false, recognizerName: "Expr",
+        })).toBe("expr_parser.go");
 
         expect(goGenerator.getListenerFileName(false, "MySQLParser")).toBe("mysqlparser_listener.go");
         expect(goGenerator.getBaseListenerFileName(false, "MySQLParser")).toBe("mysqlparser_base_listener.go");
@@ -220,8 +238,20 @@ describe("TestGoCodeGeneration", () => {
     });
 
     it("Test driver escapes the start rule", () => {
-        const code = goGenerator.renderTestFile("T", "TLexer", "TParser", "type", false, false, false, false, false,
-            false, "LL", true);
+        const code = goGenerator.renderTestFile({
+            grammarName: "T",
+            lexerName: "TLexer",
+            parserName: "TParser",
+            parserStartRuleName: "type",
+            showDiagnosticErrors: false,
+            traceATN: false,
+            profile: false,
+            showDFA: false,
+            useListener: false,
+            useVisitor: false,
+            predictionMode: "LL",
+            buildParseTree: true,
+        });
 
         expect(code).toContain("tree := p.Type_()");
     });

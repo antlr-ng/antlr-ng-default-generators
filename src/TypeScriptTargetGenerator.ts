@@ -4,8 +4,9 @@
  */
 
 import {
-    GeneratorBase, type GrammarASTWithOptions, type IGenerationOptions, type Lines, type NamedActions,
-    type OptionalBlockAST, OutputModelObjects,
+    GeneratorBase, type GrammarASTWithOptions, type IRenderFileParameters,
+    type IRenderRecRuleAltStartActionParameters, type IRenderRecRuleLabeledAltStartActionParameters,
+    type IRenderTestFileParameters, type Lines, type NamedActions, type OptionalBlockAST, OutputModelObjects,
 } from "@antlr-ng/antlr-ng";
 
 export class TypeScriptTargetGenerator extends GeneratorBase {
@@ -13,7 +14,7 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
     public static readonly languageSpecifiers = ["typescript", "ts"];
 
     public override readonly id = "generator.default.typescript";
-    public readonly version = "1.0.0";
+    public readonly version = "2.0.0";
 
     public readonly language = TypeScriptTargetGenerator.language;
     public readonly languageSpecifiers = TypeScriptTargetGenerator.languageSpecifiers;
@@ -40,8 +41,9 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         "type", "from", "of",
     ]);
 
-    public renderParserFile = (parserFile: OutputModelObjects.ParserFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderParserFile(
+        { file: parserFile, declaration, options }: IRenderFileParameters<OutputModelObjects.ParserFile>,
+    ): string {
         this.invariants.recognizerName = parserFile.parser.name;
         this.invariants.grammarName = parserFile.parser.grammarName;
         this.invariants.grammarFileName = parserFile.parser.grammarFileName;
@@ -76,10 +78,11 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         this.append(result, this.renderParser(parserFile));
 
         return result.join("\n");
-    };
+    }
 
-    public renderLexerFile = (lexerFile: OutputModelObjects.LexerFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderLexerFile(
+        { file: lexerFile, declaration, options }: IRenderFileParameters<OutputModelObjects.LexerFile>,
+    ): string {
         this.invariants.recognizerName = lexerFile.lexer.name;
         this.invariants.grammarName = lexerFile.lexer.grammarName;
         this.invariants.grammarFileName = lexerFile.lexer.grammarFileName;
@@ -96,15 +99,15 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         this.append(result, this.renderLexer(lexerFile.lexer, lexerFile.namedActions));
 
         return result.join("\n");
-    };
+    }
 
-    public renderBaseListenerFile = (file: OutputModelObjects.ListenerFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderBaseListenerFile(): string {
         return "";
-    };
+    }
 
-    public renderListenerFile = (listenerFile: OutputModelObjects.ListenerFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderListenerFile(
+        { file: listenerFile, declaration, options }: IRenderFileParameters<OutputModelObjects.ListenerFile>,
+    ): string {
         this.invariants.recognizerName = listenerFile.parserName;
         this.invariants.grammarName = listenerFile.grammarName;
         this.invariants.grammarFileName = listenerFile.grammarFileName;
@@ -190,15 +193,15 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push("");
 
         return result.join("\n");
-    };
+    }
 
-    public renderBaseVisitorFile = (file: OutputModelObjects.VisitorFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderBaseVisitorFile(): string {
         return "";
-    };
+    }
 
-    public renderVisitorFile = (visitorFile: OutputModelObjects.VisitorFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderVisitorFile(
+        { file: visitorFile, declaration, options }: IRenderFileParameters<OutputModelObjects.VisitorFile>,
+    ): string {
         this.invariants.recognizerName = visitorFile.parserName;
         this.invariants.grammarName = visitorFile.grammarName;
         this.invariants.grammarFileName = visitorFile.grammarFileName;
@@ -267,29 +270,29 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push("");
 
         return result.join("\n");
-    };
+    }
 
-    public renderRecRuleReplaceContext = (ctxName: string): Lines => {
+    public override renderRecRuleReplaceContext(ctxName: string): Lines {
         return [
             `localContext = new ${ctxName}Context(localContext);`,
             "this.context = localContext;",
             "previousContext = localContext;"
         ];
-    };
+    }
 
-    public renderRecRuleAltPredicate = (ruleName: string, opPrec: number): Lines => {
+    public override renderRecRuleAltPredicate(ruleName: string, opPrec: number): Lines {
         return [`this.precpred(this.context, ${opPrec})`];
-    };
+    }
 
-    public renderRecRuleSetReturnAction = (src: string, name: string): Lines => {
+    public override renderRecRuleSetReturnAction(src: string, name: string): Lines {
         return [`$${name} = $${src}.${name};`];
-    };
+    }
 
-    public renderRecRuleSetStopToken = (): Lines => {
+    public override renderRecRuleSetStopToken(): Lines {
         return [`this.context!.stop = this.tokenStream.LT(-1);`];
-    };
+    }
 
-    public renderRecRuleSetPrevCtx = (): Lines => {
+    public override renderRecRuleSetPrevCtx(): Lines {
         return [
             "if (this.parseListeners != null) {",
             "    this.triggerExitRuleEvent();",
@@ -297,10 +300,11 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
             "",
             "previousContext = localContext;",
         ];
-    };
+    }
 
-    public renderRecRuleLabeledAltStartAction = (parserName: string, ruleName: string, currentAltLabel: string,
-        label: string | undefined, isListLabel: boolean): Lines => {
+    public override renderRecRuleLabeledAltStartAction({
+        parserName, ruleName, currentAltLabel, label, isListLabel,
+    }: IRenderRecRuleLabeledAltStartActionParameters): Lines {
 
         const altLabelClass = this.toTitleCase(currentAltLabel);
         const ruleNameClass = this.toTitleCase(ruleName);
@@ -320,10 +324,11 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`this.pushNewRecursionContext(localContext, _startState, ${parserName}.RULE_${ruleName});`);
 
         return result;
-    };
+    }
 
-    public renderRecRuleAltStartAction = (parserName: string, ruleName: string, ctxName: string,
-        label: string | undefined, isListLabel: boolean): Lines => {
+    public override renderRecRuleAltStartAction({
+        parserName, ruleName, ctxName, label, isListLabel,
+    }: IRenderRecRuleAltStartActionParameters): Lines {
 
         const contextClass = this.toTitleCase(ctxName);
         const result: Lines = [`localContext = new ${contextClass}Context(parentContext, parentState);`];
@@ -340,11 +345,10 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
 
         return result;
     }
-        ;
-    public renderTestFile = (grammarName: string, lexerName: string, parserName: string | undefined,
-        parserStartRuleName: string | undefined, showDiagnosticErrors: boolean, traceATN: boolean, profile: boolean,
-        showDFA: boolean, useListener: boolean, useVisitor: boolean, predictionMode: string, buildParseTree: boolean,
-    ): string => {
+    public override renderTestFile({
+        grammarName, lexerName, parserName, parserStartRuleName, showDiagnosticErrors, traceATN, profile, showDFA,
+        useListener, useVisitor, predictionMode, buildParseTree,
+    }: IRenderTestFileParameters): string {
         const lines: Lines = [
             `import fs from "node:fs";`,
             `import {`,
@@ -444,14 +448,14 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         lines.push("}");
 
         return lines.join("\n");
-    };
+    }
 
-    protected override renderTypedContext = (ctx: OutputModelObjects.StructDecl): string => {
+    protected override renderTypedContext(ctx: OutputModelObjects.StructDecl): string {
         return ctx.provideCopyFrom ? `(localContext as ${ctx.name})` : `localContext`;
-    };
+    }
 
-    protected override renderCodeBlockForOuterMostAlt = (
-        currentOuterMostAltCodeBlock: OutputModelObjects.CodeBlockForOuterMostAlt): Lines => {
+    protected override renderCodeBlockForOuterMostAlt(
+        currentOuterMostAltCodeBlock: OutputModelObjects.CodeBlockForOuterMostAlt): Lines {
         const result: Lines = this.startRendering("CodeBlockForOuterMostAlt");
 
         if (currentOuterMostAltCodeBlock.altLabel) {
@@ -463,9 +467,9 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(...this.renderCodeBlockForAlt(currentOuterMostAltCodeBlock));
 
         return this.endRendering("CodeBlockForOuterMostAlt", result);
-    };
+    }
 
-    protected override renderLL1AltBlock = (choice: OutputModelObjects.LL1AltBlock): Lines => {
+    protected override renderLL1AltBlock(choice: OutputModelObjects.LL1AltBlock): Lines {
         const result: Lines = this.startRendering("LL1AltBlock");
 
         result.push(`this.state = ${choice.stateNumber};`);
@@ -510,9 +514,9 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push("");
 
         return this.endRendering("LL1AltBlock", result);
-    };
+    }
 
-    protected override renderLL1OptionalBlock = (choice: OutputModelObjects.LL1OptionalBlock): Lines => {
+    protected override renderLL1OptionalBlock(choice: OutputModelObjects.LL1OptionalBlock): Lines {
         const result: Lines = this.startRendering("LL1OptionalBlock");
 
         result.push(`this.state = ${choice.stateNumber};`);
@@ -545,10 +549,10 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`}`);
 
         return this.endRendering("LL1OptionalBlock", result);
-    };
+    }
 
-    protected override renderLL1OptionalBlockSingleAlt = (
-        choice: OutputModelObjects.LL1OptionalBlockSingleAlt): Lines => {
+    protected override renderLL1OptionalBlockSingleAlt(
+        choice: OutputModelObjects.LL1OptionalBlockSingleAlt): Lines {
         const result: Lines = this.startRendering("LL1OptionalBlockSingleAlt");
 
         result.push(`this.state = ${choice.stateNumber};`);
@@ -568,9 +572,9 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push("");
 
         return this.endRendering("LL1OptionalBlockSingleAlt", result);
-    };
+    }
 
-    protected override renderLL1StarBlockSingleAlt = (choice: OutputModelObjects.LL1StarBlockSingleAlt): Lines => {
+    protected override renderLL1StarBlockSingleAlt(choice: OutputModelObjects.LL1StarBlockSingleAlt): Lines {
         const result: Lines = this.startRendering("LL1StarBlockSingleAlt");
 
         result.push(`this.state = ${choice.stateNumber};`);
@@ -596,9 +600,9 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`}`);
 
         return this.endRendering("LL1StarBlockSingleAlt", result);
-    };
+    }
 
-    protected override renderLL1PlusBlockSingleAlt = (choice: OutputModelObjects.LL1PlusBlockSingleAlt): Lines => {
+    protected override renderLL1PlusBlockSingleAlt(choice: OutputModelObjects.LL1PlusBlockSingleAlt): Lines {
         const result: Lines = this.startRendering("LL1PlusBlockSingleAlt");
 
         result.push(`this.state = ${choice.blockStartStateNumber};`);
@@ -625,9 +629,9 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`} while (${this.renderSourceOps(srcOps).join("")});`);
 
         return this.endRendering("LL1PlusBlockSingleAlt", result);
-    };
+    }
 
-    protected override renderInvokeRule = (r: OutputModelObjects.InvokeRule): Lines => {
+    protected override renderInvokeRule(r: OutputModelObjects.InvokeRule): Lines {
         const result: Lines = this.startRendering("InvokeRule");
 
         result.push(`this.state = ${r.stateNumber};`);
@@ -653,9 +657,9 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`${labels}this.${r.escapedName}(${args});`);
 
         return this.endRendering("InvokeRule", result);
-    };
+    }
 
-    protected override renderMatchToken = (m: OutputModelObjects.MatchToken): Lines => {
+    protected override renderMatchToken(m: OutputModelObjects.MatchToken): Lines {
         const result: Lines = this.startRendering("MatchToken");
 
         result.push(`this.state = ${m.stateNumber};`);
@@ -670,21 +674,21 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`${line}this.match(${this.invariants.recognizerName}.${m.name});`);
 
         return this.endRendering("MatchToken", result);
-    };
+    }
 
-    protected override renderMatchSet = (m: OutputModelObjects.MatchSet): Lines => {
+    protected override renderMatchSet(m: OutputModelObjects.MatchSet): Lines {
         return this.renderCommonSetStuff(m, false);
-    };
+    }
 
-    protected override renderMatchNotSet = (m: OutputModelObjects.MatchNotSet): Lines => {
+    protected override renderMatchNotSet(m: OutputModelObjects.MatchNotSet): Lines {
         return this.renderCommonSetStuff(m, true);
-    };
+    }
 
-    protected override renderThrowNoViableAlt = (t: OutputModelObjects.ThrowNoViableAlt): Lines => {
+    protected override renderThrowNoViableAlt(t: OutputModelObjects.ThrowNoViableAlt): Lines {
         return ["throw new antlr.NoViableAltException(this);"];
-    };
+    }
 
-    protected override renderTestSetInline = (s: OutputModelObjects.TestSetInline): Lines => {
+    protected override renderTestSetInline(s: OutputModelObjects.TestSetInline): Lines {
         const result: Lines = [];
 
         s.bitsets.forEach((bits, index) => {
@@ -699,9 +703,9 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         });
 
         return result;
-    };
+    }
 
-    protected override renderWildcard = (w: OutputModelObjects.Wildcard): Lines => {
+    protected override renderWildcard(w: OutputModelObjects.Wildcard): Lines {
         const result: Lines = this.startRendering("Wildcard");
 
         result.push(`this.state = ${w.stateNumber};`);
@@ -715,17 +719,17 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`${labels}this.matchWildcard();`);
 
         return this.endRendering("Wildcard", result);
-    };
+    }
 
-    protected override renderAction = (a?: OutputModelObjects.Action): Lines => {
+    protected override renderAction(a?: OutputModelObjects.Action): Lines {
         if (!a) {
             return [];
         }
 
         return [this.renderActionChunks(a.chunks).join("")];
-    };
+    }
 
-    protected override renderExceptionClause = (e: OutputModelObjects.ExceptionClause): Lines => {
+    protected override renderExceptionClause(e: OutputModelObjects.ExceptionClause): Lines {
         const result: Lines = this.startRendering("ExceptionClause");
 
         result.push(`} catch (${this.renderAction(e.catchArg)[0]}) {`);
@@ -733,29 +737,29 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`}`);
 
         return this.endRendering("ExceptionClause", result);
-    };
+    }
 
-    protected override renderLabelRef = (t: OutputModelObjects.LabelRef): Lines => {
+    protected override renderLabelRef(t: OutputModelObjects.LabelRef): Lines {
         const ctx = this.renderContext(t);
 
         return [`${ctx}._${t.escapedName}`];
-    };
+    }
 
-    protected override renderContextTokenGetterDecl = (t: OutputModelObjects.ContextTokenGetterDecl): Lines => {
+    protected override renderContextTokenGetterDecl(t: OutputModelObjects.ContextTokenGetterDecl): Lines {
         return [
             "",
             `public ${t.escapedName}(): antlr.TerminalNode${t.optional ? " | null" : ""} {`,
             `    return this.getToken(${this.invariants.recognizerName}.${t.name}, 0)${t.optional ? "" : "!"};`,
             `}`,
         ];
-    };
+    }
 
-    protected override renderContextTokenListGetterDecl = (t: OutputModelObjects.ContextTokenListGetterDecl): Lines => {
+    protected override renderContextTokenListGetterDecl(t: OutputModelObjects.ContextTokenListGetterDecl): Lines {
         return [`public ${t.name}(): antlr.TerminalNode[];`];
-    };
+    }
 
-    protected override renderContextTokenListIndexedGetterDecl = (
-        t: OutputModelObjects.ContextTokenListIndexedGetterDecl): Lines => {
+    protected override renderContextTokenListIndexedGetterDecl(
+        t: OutputModelObjects.ContextTokenListIndexedGetterDecl): Lines {
         const result: Lines = this.startRendering("ContextTokenListIndexedGetterDecl");
 
         result.push(`public ${t.name}(i: number): antlr.TerminalNode | null;`);
@@ -768,26 +772,26 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`}`);
 
         return this.endRendering("ContextTokenListIndexedGetterDecl", result);
-    };
+    }
 
-    protected override renderContextRuleGetterDecl = (r: OutputModelObjects.ContextRuleGetterDecl): Lines => {
+    protected override renderContextRuleGetterDecl(r: OutputModelObjects.ContextRuleGetterDecl): Lines {
         return [
             "",
             `public ${r.name}(): ${r.ctxName}${r.optional ? "| null" : ""} {`,
             `    return this.getRuleContext(0, ${r.ctxName})${!r.optional ? "!" : ""};`,
             `}`
         ];
-    };
+    }
 
-    protected override renderCaptureNextToken = (d: OutputModelObjects.CaptureNextToken): Lines => {
+    protected override renderCaptureNextToken(d: OutputModelObjects.CaptureNextToken): Lines {
         return [`${d.varName} = this.tokenStream.LT(1);`];
-    };
+    }
 
-    protected override renderCaptureNextTokenType = (d: OutputModelObjects.CaptureNextTokenType): Lines => {
+    protected override renderCaptureNextTokenType(d: OutputModelObjects.CaptureNextTokenType): Lines {
         return [`${d.varName} = this.tokenStream.LA(1);`];
-    };
+    }
 
-    protected override renderStructDecl = (struct: OutputModelObjects.StructDecl): Lines => {
+    protected override renderStructDecl(struct: OutputModelObjects.StructDecl): Lines {
         const result: Lines = this.startRendering("StructDecl");
 
         const superClass = this.invariants.contextSuperClass ?? "antlr.ParserRuleContext";
@@ -867,15 +871,15 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`}`);
 
         return this.endRendering("StructDecl", result);
-    };
+    }
 
-    protected override renderAddToLabelList = (a: OutputModelObjects.AddToLabelList): Lines => {
+    protected override renderAddToLabelList(a: OutputModelObjects.AddToLabelList): Lines {
         const ctx = this.renderContext(a.label);
 
         return [`(${ctx}._${a.listName}.push(${this.renderLabelRef(a.label)}!));`];
-    };
+    }
 
-    protected override renderAttributeDecl = (d: OutputModelObjects.AttributeDecl): Lines => {
+    protected override renderAttributeDecl(d: OutputModelObjects.AttributeDecl): Lines {
         const result: Lines = [];
 
         if (d.initValue !== undefined) {
@@ -885,62 +889,62 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         }
 
         return result;
-    };
+    }
 
-    protected override renderLexerSkipCommand = (): Lines => {
+    protected override renderLexerSkipCommand(): Lines {
         return ["this.skip();"];
-    };
+    }
 
-    protected override renderLexerMoreCommand = (): Lines => {
+    protected override renderLexerMoreCommand(): Lines {
         return ["this.more();"];
-    };
+    }
 
-    protected override renderLexerPopModeCommand = (): Lines => {
+    protected override renderLexerPopModeCommand(): Lines {
         return ["this.popMode();"];
-    };
+    }
 
-    protected override renderLexerTypeCommand = (arg: string): Lines => {
+    protected override renderLexerTypeCommand(arg: string): Lines {
         return [`this.type = ${arg};`];
-    };
+    }
 
-    protected override renderLexerChannelCommand = (arg: string): Lines => {
+    protected override renderLexerChannelCommand(arg: string): Lines {
         return [`this.channel = ${arg};`];
-    };
+    }
 
-    protected override renderLexerModeCommand = (arg: string): Lines => {
+    protected override renderLexerModeCommand(arg: string): Lines {
         return [`this.mode = ${arg};`];
-    };
+    }
 
-    protected override renderLexerPushModeCommand = (arg: string): Lines => {
+    protected override renderLexerPushModeCommand(arg: string): Lines {
         return [`this.pushMode(${arg});`];
-    };
+    }
 
-    protected override renderTokenDecl = (t: OutputModelObjects.TokenDecl): Lines => {
+    protected override renderTokenDecl(t: OutputModelObjects.TokenDecl): Lines {
         return [`_${t.escapedName}: ${this.invariants.tokenLabelType} | null = null;`];
-    };
+    }
 
-    protected override renderTokenTypeDecl = (t: OutputModelObjects.TokenTypeDecl): Lines => {
+    protected override renderTokenTypeDecl(t: OutputModelObjects.TokenTypeDecl): Lines {
         return [`let ${t.escapedName}: number;`];
-    };
+    }
 
-    protected override renderTokenListDecl = (t: OutputModelObjects.TokenListDecl): Lines => {
+    protected override renderTokenListDecl(t: OutputModelObjects.TokenListDecl): Lines {
         return [`_${t.escapedName}: antlr.Token[] = [];`];
-    };
+    }
 
-    protected override renderRuleContextDecl = (r: OutputModelObjects.RuleContextDecl): Lines => {
+    protected override renderRuleContextDecl(r: OutputModelObjects.RuleContextDecl): Lines {
         return [`_${r.escapedName}?: ${r.ctxName};`];
-    };
+    }
 
-    protected override renderRuleContextListDecl = (ruleDecl: OutputModelObjects.RuleContextListDecl): Lines => {
+    protected override renderRuleContextListDecl(ruleDecl: OutputModelObjects.RuleContextListDecl): Lines {
         return [`_${ruleDecl.escapedName}: ${ruleDecl.ctxName} [] = [];`];
-    };
+    }
 
-    protected override renderContextRuleListGetterDecl = (r: OutputModelObjects.ContextRuleListGetterDecl): Lines => {
+    protected override renderContextRuleListGetterDecl(r: OutputModelObjects.ContextRuleListGetterDecl): Lines {
         return [`public ${r.escapedName}(): ${r.ctxName}[];`];
-    };
+    }
 
-    protected override renderContextRuleListIndexedGetterDecl = (
-        r: OutputModelObjects.ContextRuleListIndexedGetterDecl): Lines => {
+    protected override renderContextRuleListIndexedGetterDecl(
+        r: OutputModelObjects.ContextRuleListIndexedGetterDecl): Lines {
         const result: Lines = this.startRendering("ContextRuleListIndexedGetterDecl");
 
         result.push(`public ${r.escapedName}(i: number): ${r.ctxName} | null;`);
@@ -953,7 +957,7 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`}`);
 
         return this.endRendering("ContextRuleListIndexedGetterDecl", result);
-    };
+    }
 
     /**
      * Renders the decision block for multiple alternatives. It starts by rendering some management code
@@ -963,7 +967,7 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
      *
      * @returns The rendered lines of code.
      */
-    protected override renderAltBlock = (choice: OutputModelObjects.AltBlock): Lines => {
+    protected override renderAltBlock(choice: OutputModelObjects.AltBlock): Lines {
         const result: Lines = this.startRendering("AltBlock");
 
         result.push(`this.state = ${choice.stateNumber};`);
@@ -996,19 +1000,19 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push("");
 
         return this.endRendering("AltBlock", result);
-    };
+    }
 
-    protected override renderPredictionGuardCapture = (guard: OutputModelObjects.PredictionGuard): Lines => {
+    protected override renderPredictionGuardCapture(guard: OutputModelObjects.PredictionGuard): Lines {
         return [`${guard.test.varName} = this.tokenStream.LA(1);`];
-    };
+    }
 
-    protected override renderPredictionGuardTest = (guard: OutputModelObjects.PredictionGuard): string => {
+    protected override renderPredictionGuardTest(guard: OutputModelObjects.PredictionGuard): string {
         const test = this.renderTestSetInline(guard.test).join("");
 
         return `this.numberOfSyntaxErrors > 0 || ${test}`;
-    };
+    }
 
-    protected override renderOptionalBlock = (choice: OutputModelObjects.OptionalBlock): Lines => {
+    protected override renderOptionalBlock(choice: OutputModelObjects.OptionalBlock): Lines {
         const result: Lines = this.startRendering("OptionalBlock");
 
         result.push(`this.state = ${choice.stateNumber};`);
@@ -1048,9 +1052,9 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         }
 
         return this.endRendering("OptionalBlock", result);
-    };
+    }
 
-    protected override renderStarBlock = (choice: OutputModelObjects.StarBlock): Lines => {
+    protected override renderStarBlock(choice: OutputModelObjects.StarBlock): Lines {
         const result: Lines = this.startRendering("StarBlock");
 
         const blockAST = choice.ast as OptionalBlockAST;
@@ -1083,9 +1087,9 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`}`);
 
         return this.endRendering("StarBlock", result);
-    };
+    }
 
-    protected override renderPlusBlock = (choice: OutputModelObjects.PlusBlock): Lines => {
+    protected override renderPlusBlock(choice: OutputModelObjects.PlusBlock): Lines {
         const result: Lines = this.startRendering("PlusBlock");
 
         const blockAST = choice.ast as OptionalBlockAST;
@@ -1135,9 +1139,9 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`} while (alternative !== ${choice.exitAlt} && alternative !== antlr.ATN.INVALID_ALT_NUMBER);`);
 
         return this.endRendering("PlusBlock", result);
-    };
+    }
 
-    protected override renderSemPred = (p: OutputModelObjects.SemPred): Lines => {
+    protected override renderSemPred(p: OutputModelObjects.SemPred): Lines {
         const result: Lines = this.startRendering("SemPred");
 
         result.push(`this.state = ${p.stateNumber};`);
@@ -1151,162 +1155,162 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`}`);
 
         return this.endRendering("SemPred", result);
-    };
+    }
 
-    protected override renderArgRef = (a: OutputModelObjects.ArgRef): Lines => {
+    protected override renderArgRef(a: OutputModelObjects.ArgRef): Lines {
         return [`localContext?.${a.escapedName}!`];
-    };
+    }
 
-    protected override renderListLabelRef = (t: OutputModelObjects.ListLabelRef): Lines => {
+    protected override renderListLabelRef(t: OutputModelObjects.ListLabelRef): Lines {
         const ctx = this.renderContext(t);
         const name = this.renderListLabelName(t.escapedName);
 
         return [`${ctx}?._${name}`];
-    };
+    }
 
-    protected override renderLocalRef = (a: OutputModelObjects.LocalRef): Lines => {
+    protected override renderLocalRef(a: OutputModelObjects.LocalRef): Lines {
         return [`localContext.${a.escapedName}`];
-    };
+    }
 
-    protected override renderNonLocalAttrRef = (s: OutputModelObjects.NonLocalAttrRef): Lines => {
+    protected override renderNonLocalAttrRef(s: OutputModelObjects.NonLocalAttrRef): Lines {
         return [`(this.getInvokingContext(${s.ruleIndex}) as ` +
             `${this.toTitleCase(s.ruleName)}Context).${s.escapedName}`];
-    };
+    }
 
-    protected override renderQRetValueRef = (a: OutputModelObjects.QRetValueRef): Lines => {
+    protected override renderQRetValueRef(a: OutputModelObjects.QRetValueRef): Lines {
         const ctx = this.renderContext(a);
 
         return [`${ctx}._${a.dict}!.${a.escapedName}`];
-    };
+    }
 
-    protected override renderRetValueRef = (a: OutputModelObjects.RetValueRef): Lines => {
+    protected override renderRetValueRef(a: OutputModelObjects.RetValueRef): Lines {
         return [`localContext.${a.escapedName}`];
-    };
+    }
 
-    protected override renderRulePropertyRef = (r: OutputModelObjects.RulePropertyRef): Lines => {
+    protected override renderRulePropertyRef(r: OutputModelObjects.RulePropertyRef): Lines {
         const ctx = this.renderContext(r);
 
         return [`(${ctx}._${this.escapeIfNeeded(r.label)}!.start)`];
-    };
+    }
 
-    protected override renderRulePropertyRefCtx = (r: OutputModelObjects.RulePropertyRefCtx): Lines => {
+    protected override renderRulePropertyRefCtx(r: OutputModelObjects.RulePropertyRefCtx): Lines {
         const ctx = this.renderContext(r);
 
         return [`${ctx}._${this.escapeIfNeeded(r.label)}`];
-    };
+    }
 
-    protected override renderRulePropertyRefParser = (r: OutputModelObjects.RulePropertyRefParser): Lines => {
+    protected override renderRulePropertyRefParser(r: OutputModelObjects.RulePropertyRefParser): Lines {
         return ["this"];
-    };
+    }
 
-    protected override renderRulePropertyRefStart = (r: OutputModelObjects.RulePropertyRefStart): Lines => {
+    protected override renderRulePropertyRefStart(r: OutputModelObjects.RulePropertyRefStart): Lines {
         const ctx = this.renderContext(r);
 
         return [`(${ctx}._${this.escapeIfNeeded(r.label)}!.start)`];
-    };
+    }
 
-    protected override renderRulePropertyRefStop = (r: OutputModelObjects.RulePropertyRefStop): Lines => {
+    protected override renderRulePropertyRefStop(r: OutputModelObjects.RulePropertyRefStop): Lines {
         const ctx = this.renderContext(r);
 
         return [`(${ctx}._${this.escapeIfNeeded(r.label)}!.stop)`];
-    };
+    }
 
-    protected override renderRulePropertyRefText = (r: OutputModelObjects.RulePropertyRefText): Lines => {
+    protected override renderRulePropertyRefText(r: OutputModelObjects.RulePropertyRefText): Lines {
         const ref = `${this.renderContext(r)}._${this.escapeIfNeeded(r.label)}`;
 
         return [`(${ref} != null ? this.tokenStream.getTextFromRange(${ref}.start, ${ref}.stop) : '')`];
-    };
+    }
 
-    protected override renderSetAttr = (s: OutputModelObjects.SetAttr): Lines => {
+    protected override renderSetAttr(s: OutputModelObjects.SetAttr): Lines {
         const rhs = this.renderActionChunks(s.rhsChunks).join("");
 
         // The action splitter consumes the semicolon of the assignment, so it must be added here.
         return [`${this.renderContext(s)}!.${s.escapedName} = ${rhs};`];
-    };
+    }
 
-    protected override renderSetNonLocalAttr = (s: OutputModelObjects.SetNonLocalAttr): Lines => {
+    protected override renderSetNonLocalAttr(s: OutputModelObjects.SetNonLocalAttr): Lines {
         const rhsChunks = s.rhsChunks.map((c) => {
             return this.renderActionChunks([c]);
         }).join("");
 
         return [`(this.getInvokingContext(${s.ruleIndex}) as ${this.toTitleCase(s.ruleName)}Context).` +
             `${s.escapedName} = ${rhsChunks};`];
-    };
+    }
 
-    protected override renderThisRulePropertyRefCtx = (r: OutputModelObjects.ThisRulePropertyRefCtx): Lines => {
+    protected override renderThisRulePropertyRefCtx(r: OutputModelObjects.ThisRulePropertyRefCtx): Lines {
         return ["localContext"];
-    };
+    }
 
-    protected override renderThisRulePropertyRefParser = (r: OutputModelObjects.ThisRulePropertyRefParser): Lines => {
+    protected override renderThisRulePropertyRefParser(r: OutputModelObjects.ThisRulePropertyRefParser): Lines {
         return ["this"];
-    };
+    }
 
-    protected override renderThisRulePropertyRefStart = (r: OutputModelObjects.ThisRulePropertyRefStart): Lines => {
+    protected override renderThisRulePropertyRefStart(r: OutputModelObjects.ThisRulePropertyRefStart): Lines {
         return ["localContext.start"];
-    };
+    }
 
-    protected override renderThisRulePropertyRefStop = (r: OutputModelObjects.ThisRulePropertyRefStop): Lines => {
+    protected override renderThisRulePropertyRefStop(r: OutputModelObjects.ThisRulePropertyRefStop): Lines {
         return ["localContext.stop"];
-    };
+    }
 
-    protected override renderThisRulePropertyRefText = (r: OutputModelObjects.ThisRulePropertyRefText): Lines => {
+    protected override renderThisRulePropertyRefText(r: OutputModelObjects.ThisRulePropertyRefText): Lines {
         return ["this.tokenStream.getTextFromRange(localContext.start, this.tokenStream.LT(-1))"];
-    };
+    }
 
-    protected override renderTokenPropertyRefChannel = (t: OutputModelObjects.TokenPropertyRefChannel): Lines => {
+    protected override renderTokenPropertyRefChannel(t: OutputModelObjects.TokenPropertyRefChannel): Lines {
         const ctx = this.renderContext(t);
 
         return [`${ctx}._${this.escapeIfNeeded(t.label)}?.channel ?? 0`];
-    };
+    }
 
-    protected override renderTokenPropertyRefIndex = (t: OutputModelObjects.TokenPropertyRefIndex): Lines => {
+    protected override renderTokenPropertyRefIndex(t: OutputModelObjects.TokenPropertyRefIndex): Lines {
         const ctx = this.renderContext(t);
 
         return [`(${ctx}._${this.escapeIfNeeded(t.label)}?.tokenIndex ?? 0)`];
-    };
+    }
 
-    protected override renderTokenPropertyRefInt = (t: OutputModelObjects.TokenPropertyRefInt): Lines => {
+    protected override renderTokenPropertyRefInt(t: OutputModelObjects.TokenPropertyRefInt): Lines {
         const ctx = this.renderContext(t);
 
         return [`Number(${ctx}._${this.escapeIfNeeded(t.label)}?.text ?? '0')`];
-    };
+    }
 
-    protected override renderTokenPropertyRefLine = (t: OutputModelObjects.TokenPropertyRefLine): Lines => {
+    protected override renderTokenPropertyRefLine(t: OutputModelObjects.TokenPropertyRefLine): Lines {
         const ctx = this.renderContext(t);
 
         return [`(${ctx}._${this.escapeIfNeeded(t.label)}?.line ?? 0)`];
-    };
+    }
 
-    protected override renderTokenPropertyRefPos = (t: OutputModelObjects.TokenPropertyRefPos): Lines => {
+    protected override renderTokenPropertyRefPos(t: OutputModelObjects.TokenPropertyRefPos): Lines {
         const ctx = this.renderContext(t);
 
         return [`(${ctx}._${this.escapeIfNeeded(t.label)}?.column ?? 0)`];
-    };
+    }
 
-    protected override renderTokenPropertyRefText = (t: OutputModelObjects.TokenPropertyRefText): Lines => {
+    protected override renderTokenPropertyRefText(t: OutputModelObjects.TokenPropertyRefText): Lines {
         const ctx = this.renderContext(t);
 
         return [`(${ctx}._${this.escapeIfNeeded(t.label)}?.text ?? '')`];
-    };
+    }
 
-    protected override renderTokenPropertyRefType = (t: OutputModelObjects.TokenPropertyRefType): Lines => {
+    protected override renderTokenPropertyRefType(t: OutputModelObjects.TokenPropertyRefType): Lines {
         const ctx = this.renderContext(t);
 
         return [`(${ctx}._${this.escapeIfNeeded(t.label)}?.type ?? 0)`];
-    };
+    }
 
-    protected override renderTokenRef = (t: OutputModelObjects.TokenRef): Lines => {
+    protected override renderTokenRef(t: OutputModelObjects.TokenRef): Lines {
         const ctx = this.renderContext(t);
 
         return [`${ctx}?._${t.escapedName}!`];
-    };
+    }
 
-    protected override renderActionText = (t: OutputModelObjects.ActionText): Lines => {
+    protected override renderActionText(t: OutputModelObjects.ActionText): Lines {
         return t.text ?? [""];
-    };
+    }
 
-    protected override renderListenerDispatchMethod = (struct: OutputModelObjects.StructDecl,
-        method: OutputModelObjects.ListenerDispatchMethod): Lines => {
+    protected override renderListenerDispatchMethod(struct: OutputModelObjects.StructDecl,
+        method: OutputModelObjects.ListenerDispatchMethod): Lines {
         const derivedFromName = this.toTitleCase(struct.derivedFromName);
         const enterExit = method.isEnter ? "enter" : "exit";
 
@@ -1316,9 +1320,9 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
             `    listener.${enterExit}${derivedFromName}?.(this);`,
             `}`,
         ];
-    };
+    }
 
-    protected override renderVisitorDispatchMethod = (struct: OutputModelObjects.StructDecl): Lines => {
+    protected override renderVisitorDispatchMethod(struct: OutputModelObjects.StructDecl): Lines {
         const derivedFromName = this.toTitleCase(struct.derivedFromName);
 
         return [
@@ -1331,9 +1335,9 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
             `    }`,
             `}`
         ];
-    };
+    }
 
-    protected override renderSerializedATN = (model: OutputModelObjects.SerializedATN): Lines => {
+    protected override renderSerializedATN(model: OutputModelObjects.SerializedATN): Lines {
         const className = this.invariants.recognizerName;
 
         const result: Lines = [
@@ -1352,10 +1356,10 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         ];
 
         return result;
-    };
+    }
 
-    protected override renderAltLabelStructDecl = (currentRule: OutputModelObjects.RuleFunction,
-        struct: OutputModelObjects.AltLabelStructDecl): Lines => {
+    protected override renderAltLabelStructDecl(currentRule: OutputModelObjects.RuleFunction,
+        struct: OutputModelObjects.AltLabelStructDecl): Lines {
         const result: Lines = this.startRendering("AltLabelStructDecl");
 
         result.push(`export class ${struct.escapedName} extends ${this.toTitleCase(struct.parentRule)}Context {`);
@@ -1378,7 +1382,7 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`}`);
 
         return this.endRendering("AltLabelStructDecl", result);
-    };
+    }
 
     /**
      * This generates a private method since the predIndex is generated, making an overriding implementation
@@ -1388,7 +1392,7 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
      *
      * @returns The lines comprising the sempred function.
      */
-    protected override renderRuleSempredFunction = (r: OutputModelObjects.RuleSempredFunction): Lines => {
+    protected override renderRuleSempredFunction(r: OutputModelObjects.RuleSempredFunction): Lines {
         const result: Lines = this.startRendering("ruleSempredFunction");
 
         result.push(`private ${r.name}_sempred(localContext: ${r.ctxType}, predIndex: number): boolean {`);
@@ -1412,10 +1416,10 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push("");
 
         return this.endRendering("ruleSempredFunction", result);
-    };
+    }
 
-    protected override renderRuleFunction = (namedActions: NamedActions,
-        currentRule: OutputModelObjects.RuleFunction): Lines => {
+    protected override renderRuleFunction(namedActions: NamedActions,
+        currentRule: OutputModelObjects.RuleFunction): Lines {
         const result = this.startRendering("ruleFunction");
 
         const modifiers = currentRule.modifiers.length > 0 ? currentRule.modifiers.join(" ") : undefined;
@@ -1481,10 +1485,10 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push("");
 
         return this.endRendering("ruleFunction", result);
-    };
+    }
 
-    protected override renderLeftRecursiveRuleFunction = (namedActions: NamedActions,
-        currentRule: OutputModelObjects.LeftRecursiveRuleFunction): Lines => {
+    protected override renderLeftRecursiveRuleFunction(namedActions: NamedActions,
+        currentRule: OutputModelObjects.LeftRecursiveRuleFunction): Lines {
         const result: Lines = this.startRendering("leftRecursiveRuleFunction");
 
         const modifiers = currentRule.modifiers.length > 0 ? currentRule.modifiers.join(" ") : "public";
@@ -1552,7 +1556,7 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         result.push(`}`);
 
         return this.endRendering("leftRecursiveRuleFunction", result);
-    };
+    }
 
     private renderParser(parserFile: OutputModelObjects.ParserFile): Lines {
         const parser = parserFile.parser;
@@ -1563,9 +1567,15 @@ export class TypeScriptTargetGenerator extends GeneratorBase {
         ];
 
         const block: Lines = [];
-        result.push(...this.renderMap(parser.tokens, 4, "public static readonly ${0} = ${1};"));
-        result.push(...this.renderTemplatedObjectList(parser.rules, 4, "public static readonly RULE_${0} = ${1};",
-            "name", "index"));
+        result.push(...this.renderMap({
+            map: parser.tokens, indent: 4, template: "public static readonly ${0} = ${1};",
+        }));
+        result.push(...this.renderTemplatedObjectList({
+            list: parser.rules,
+            indent: 4,
+            template: "public static readonly RULE_${0} = ${1};",
+            keys: ["name", "index"],
+        }));
 
         block.push("");
         block.push("public static readonly literalNames = [");

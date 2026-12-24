@@ -11,8 +11,10 @@
 // cspell: ignore visitordeclarations, visitormembers, cout, cplusplus, endl, labelref, stoi
 
 import {
-    type CodePoint, GeneratorBase, type GrammarASTWithOptions, type IGenerationOptions, type ITargetGenerator,
-    type Lines, type NamedActions, type OptionalBlockAST, OutputModelObjects, type Rule,
+    Character, type CodePoint, GeneratorBase, type GrammarASTWithOptions, type IRenderFileParameters,
+    type IRenderRecRuleAltStartActionParameters, type IRenderRecRuleLabeledAltStartActionParameters,
+    type IRenderTestFileParameters, type ITargetGenerator, type Lines, type NamedActions, type OptionalBlockAST,
+    OutputModelObjects, type Rule,
 } from "@antlr-ng/antlr-ng";
 
 export class CppTargetGenerator extends GeneratorBase implements ITargetGenerator {
@@ -20,7 +22,7 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
     public static readonly languageSpecifiers = ["cpp", "c++"];
 
     public readonly id = "generator.default.cpp";
-    public readonly version = "1.0.0";
+    public readonly version = "2.0.0";
 
     public readonly language = CppTargetGenerator.language;
     public readonly languageSpecifiers = CppTargetGenerator.languageSpecifiers;
@@ -70,8 +72,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         this.escapeMap.set(0x3F, "?"); // To prevent trigraphs.
     }
 
-    public renderParserFile = (parserFile: OutputModelObjects.ParserFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderParserFile(
+        { file: parserFile, declaration, options }: IRenderFileParameters<OutputModelObjects.ParserFile>,
+    ): string {
         this.invariants.recognizerName = parserFile.parser.name;
         this.invariants.grammarName = parserFile.parser.grammarName;
         this.invariants.grammarFileName = parserFile.parser.grammarFileName;
@@ -132,10 +135,11 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push("");
 
         return result.join("\n");
-    };
+    }
 
-    public renderLexerFile = (lexerFile: OutputModelObjects.LexerFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderLexerFile(
+        { file: lexerFile, declaration, options }: IRenderFileParameters<OutputModelObjects.LexerFile>,
+    ): string {
         this.invariants.recognizerName = lexerFile.lexer.name;
         this.invariants.grammarName = lexerFile.lexer.grammarName;
         this.invariants.grammarFileName = lexerFile.lexer.grammarFileName;
@@ -182,10 +186,11 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         this.append(result, this.renderLexer(lexerFile.lexer, lexerFile.namedActions, options.package));
 
         return result.join("\n");
-    };
+    }
 
-    public renderBaseListenerFile = (listenerFile: OutputModelObjects.ListenerFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderBaseListenerFile(
+        { file: listenerFile, declaration, options }: IRenderFileParameters<OutputModelObjects.ListenerFile>,
+    ): string {
         this.invariants.grammarName = listenerFile.grammarName;
         this.invariants.grammarFileName = listenerFile.grammarFileName;
         this.invariants.tokenLabelType = listenerFile.TokenLabelType ?? "Token";
@@ -261,10 +266,11 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         }
 
         return result.join("\n");
-    };
+    }
 
-    public renderBaseVisitorFile = (visitorFile: OutputModelObjects.VisitorFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderBaseVisitorFile(
+        { file: visitorFile, declaration, options }: IRenderFileParameters<OutputModelObjects.VisitorFile>,
+    ): string {
         this.invariants.grammarName = visitorFile.grammarName;
         this.invariants.grammarFileName = visitorFile.grammarFileName;
         this.invariants.tokenLabelType = visitorFile.TokenLabelType ?? "Token";
@@ -336,10 +342,11 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         }
 
         return result.join("\n");
-    };
+    }
 
-    public renderListenerFile = (listenerFile: OutputModelObjects.ListenerFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderListenerFile(
+        { file: listenerFile, declaration, options }: IRenderFileParameters<OutputModelObjects.ListenerFile>,
+    ): string {
         this.invariants.grammarName = listenerFile.grammarName;
         this.invariants.grammarFileName = listenerFile.grammarFileName;
         this.invariants.tokenLabelType = listenerFile.TokenLabelType ?? "Token";
@@ -410,10 +417,11 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         }
 
         return result.join(`\n`);
-    };
+    }
 
-    public renderVisitorFile = (visitorFile: OutputModelObjects.VisitorFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderVisitorFile(
+        { file: visitorFile, declaration, options }: IRenderFileParameters<OutputModelObjects.VisitorFile>,
+    ): string {
         this.invariants.grammarName = visitorFile.grammarName;
         this.invariants.grammarFileName = visitorFile.grammarFileName;
         this.invariants.tokenLabelType = visitorFile.TokenLabelType ?? "Token";
@@ -486,7 +494,7 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
 
             return result.join(`\n`);
         }
-    };
+    }
 
     public renderLexerRuleContext(): Lines {
         return ["antlr4::RuleContext"];
@@ -500,7 +508,7 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         return this.toTitleCase(r.name) + this.ruleContextNameSuffix;
     }
 
-    public renderRecRuleReplaceContext = (ctxName: string): Lines => {
+    public override renderRecRuleReplaceContext(ctxName: string): Lines {
         const result: Lines = [];
 
         result.push(`_localctx = _tracker.createInstance<${ctxName}Context>(_localctx);`);
@@ -508,30 +516,31 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`previousContext = _localctx;`);
 
         return result;
-    };
+    }
 
-    public renderRecRuleAltPredicate = (ruleName: string, opPrec: number): Lines => {
+    public override renderRecRuleAltPredicate(ruleName: string, opPrec: number): Lines {
         return [`precpred(_ctx, ${opPrec})`];
-    };
+    }
 
-    public renderRecRuleSetReturnAction = (src: string, name: string): Lines => {
+    public override renderRecRuleSetReturnAction(src: string, name: string): Lines {
         return [`$${name} = $${src}->${name};`];
-    };
+    }
 
-    public renderRecRuleSetStopToken = (): Lines => {
+    public override renderRecRuleSetStopToken(): Lines {
         return [`_ctx->stop = _input->LT(-1);`];
-    };
+    }
 
-    public renderRecRuleSetPrevCtx = (): Lines => {
+    public override renderRecRuleSetPrevCtx(): Lines {
         return [
             "if (!_parseListeners.empty())",
             "    triggerExitRuleEvent();",
             "previousContext = _localctx;",
         ];
-    };
+    }
 
-    public renderRecRuleLabeledAltStartAction = (parserName: string, ruleName: string, currentAltLabel: string,
-        label: string | undefined, isListLabel: boolean): Lines => {
+    public override renderRecRuleLabeledAltStartAction({
+        parserName, ruleName, currentAltLabel, label, isListLabel,
+    }: IRenderRecRuleLabeledAltStartActionParameters): Lines {
 
         const result: Lines = this.startRendering("RecRuleLabeledAltStartAction");
 
@@ -550,10 +559,11 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`pushNewRecursionContext(newContext, startState, Rule${this.toTitleCase(ruleName)});`);
 
         return this.endRendering("RecRuleLabeledAltStartAction", result);
-    };
+    }
 
-    public renderRecRuleAltStartAction = (parserName: string, ruleName: string, ctxName: string,
-        label: string | undefined, isListLabel: boolean): Lines => {
+    public override renderRecRuleAltStartAction({
+        parserName, ruleName, ctxName, label, isListLabel,
+    }: IRenderRecRuleAltStartActionParameters): Lines {
         const result: Lines = this.startRendering("RecRuleAltStartAction");
 
         result.push(`_localctx = _tracker.createInstance<${this.toTitleCase(ctxName)}Context>(parentContext, ` +
@@ -571,11 +581,10 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
 
         return this.endRendering("RecRuleAltStartAction", result);
     }
-        ;
-    public renderTestFile = (grammarName: string, lexerName: string, parserName: string | undefined,
-        parserStartRuleName: string | undefined, showDiagnosticErrors: boolean, traceATN: boolean, profile: boolean,
-        showDFA: boolean, useListener: boolean, useVisitor: boolean, predictionMode: string, buildParseTree: boolean,
-    ): string => {
+    public override renderTestFile({
+        grammarName, lexerName, parserName, parserStartRuleName, showDiagnosticErrors, traceATN, profile, showDFA,
+        useListener, useVisitor, predictionMode, buildParseTree,
+    }: IRenderTestFileParameters): string {
         const result: Lines = [];
 
         result.push(`#include <iostream>`, ``);
@@ -645,7 +654,7 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`);
 
         return result.join("\n");
-    };
+    }
 
     // Private helper methods for rendering different parts
 
@@ -715,9 +724,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         return [];
     }
 
-    protected override renderTypedContext = (ctx: OutputModelObjects.StructDecl): string => {
+    protected override renderTypedContext(ctx: OutputModelObjects.StructDecl): string {
         return ctx.provideCopyFrom ? `dynamic_cast<${ctx.name}*>(_localctx.get())` : `_localctx`;
-    };
+    }
 
     protected override shouldUseUnicodeEscapeForCodePointInDoubleQuotedString(codePoint: number): boolean {
         // In addition to the default escaped code points, also escape ? to prevent trigraphs.
@@ -725,8 +734,8 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         return (codePoint == 0x3F) || super.shouldUseUnicodeEscapeForCodePointInDoubleQuotedString(codePoint);
     }
 
-    protected override renderRuleFunction = (namedActions: NamedActions,
-        currentRule: OutputModelObjects.RuleFunction): Lines => {
+    protected override renderRuleFunction(namedActions: NamedActions,
+        currentRule: OutputModelObjects.RuleFunction): Lines {
         const result = this.startRendering("RuleFunction");
 
         result.push(...this.renderStructDecl(currentRule.ruleCtx));
@@ -812,10 +821,10 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`);
 
         return this.endRendering("RuleFunction", result);
-    };
+    }
 
-    protected override renderLeftRecursiveRuleFunction = (namedActions: NamedActions,
-        currentRule: OutputModelObjects.LeftRecursiveRuleFunction): Lines => {
+    protected override renderLeftRecursiveRuleFunction(namedActions: NamedActions,
+        currentRule: OutputModelObjects.LeftRecursiveRuleFunction): Lines {
         const result = this.startRendering("LeftRecursiveRuleFunction");
 
         result.push(...this.renderStructDecl(currentRule.ruleCtx));
@@ -907,17 +916,17 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`);
 
         return this.endRendering("LeftRecursiveRuleFunction", result);
-    };
+    }
 
-    protected override renderAddToLabelList = (srcOp: OutputModelObjects.AddToLabelList): Lines => {
+    protected override renderAddToLabelList(srcOp: OutputModelObjects.AddToLabelList): Lines {
         if (this.invariants.declaration) {
             return [];
         }
 
         return [`${srcOp.label}.push_back(${srcOp.listName});`];
-    };
+    }
 
-    protected override renderVisitorDispatchMethod = (struct: OutputModelObjects.StructDecl): Lines => {
+    protected override renderVisitorDispatchMethod(struct: OutputModelObjects.StructDecl): Lines {
         const derivedFromName = this.toTitleCase(struct.derivedFromName);
 
         const result: Lines = [];
@@ -936,10 +945,10 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`, ``);
 
         return result;
-    };
+    }
 
-    protected override renderListenerDispatchMethod = (struct: OutputModelObjects.StructDecl,
-        method: OutputModelObjects.ListenerDispatchMethod): Lines => {
+    protected override renderListenerDispatchMethod(struct: OutputModelObjects.StructDecl,
+        method: OutputModelObjects.ListenerDispatchMethod): Lines {
         const derivedFromName = this.toTitleCase(struct.derivedFromName);
 
         const result: Lines = [];
@@ -960,25 +969,25 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`, ``);
 
         return result;
-    };
+    }
 
-    protected override renderAttributeDecl = (d: OutputModelObjects.AttributeDecl): Lines => {
+    protected override renderAttributeDecl(d: OutputModelObjects.AttributeDecl): Lines {
         if (this.invariants.declaration) {
             return [`${d.type} ${d.escapedName}${d.initValue ? " = " + d.initValue : ""}`];
         }
 
         return [`${d.type} ${d.escapedName}`];
-    };
+    }
 
-    protected override renderCaptureNextToken = (d: OutputModelObjects.CaptureNextToken): Lines => {
+    protected override renderCaptureNextToken(d: OutputModelObjects.CaptureNextToken): Lines {
         return [`${d.varName} = _input->LT(1);`];
-    };
+    }
 
-    protected override renderCaptureNextTokenType = (srcOp: OutputModelObjects.CaptureNextTokenType): Lines => {
+    protected override renderCaptureNextTokenType(srcOp: OutputModelObjects.CaptureNextTokenType): Lines {
         return [`${srcOp.varName} = _input->LA(1);`];
-    };
+    }
 
-    protected override renderCodeBlockForAlt = (currentAltCodeBlock: OutputModelObjects.CodeBlockForAlt): Lines => {
+    protected override renderCodeBlockForAlt(currentAltCodeBlock: OutputModelObjects.CodeBlockForAlt): Lines {
         const result: Lines = this.startRendering("CodeBlockForAlt");
 
         result.push(...this.renderDecls(currentAltCodeBlock.locals));
@@ -986,10 +995,10 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(...this.renderSourceOps(currentAltCodeBlock.ops));
 
         return this.endRendering("CodeBlockForAlt", result);
-    };
+    }
 
-    protected override renderCodeBlockForOuterMostAlt = (
-        currentOuterMostAltCodeBlock: OutputModelObjects.CodeBlockForOuterMostAlt): Lines => {
+    protected override renderCodeBlockForOuterMostAlt(
+        currentOuterMostAltCodeBlock: OutputModelObjects.CodeBlockForOuterMostAlt): Lines {
         const result: Lines = this.startRendering("CodeBlockForOuterMostAlt");
 
         if (currentOuterMostAltCodeBlock.altLabel) {
@@ -1001,9 +1010,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(...this.renderCodeBlockForAlt(currentOuterMostAltCodeBlock));
 
         return this.endRendering("CodeBlockForOuterMostAlt", result);
-    };
+    }
 
-    protected override renderContextRuleGetterDecl = (r: OutputModelObjects.ContextRuleGetterDecl): Lines => {
+    protected override renderContextRuleGetterDecl(r: OutputModelObjects.ContextRuleGetterDecl): Lines {
         const result = this.startRendering("ContextRuleGetterDecl");
 
         if (this.invariants.declaration) {
@@ -1018,9 +1027,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`, ``);
 
         return this.endRendering("ContextRuleGetterDecl", result);
-    };
+    }
 
-    protected override renderContextRuleListGetterDecl = (r: OutputModelObjects.ContextRuleListGetterDecl): Lines => {
+    protected override renderContextRuleListGetterDecl(r: OutputModelObjects.ContextRuleListGetterDecl): Lines {
         const result = this.startRendering("ContextRuleListGetterDecl");
 
         if (this.invariants.declaration) {
@@ -1035,9 +1044,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`, ``);
 
         return this.endRendering("ContextRuleListGetterDecl", result);
-    };
+    }
 
-    protected override renderContextTokenGetterDecl = (t: OutputModelObjects.ContextTokenGetterDecl): Lines => {
+    protected override renderContextTokenGetterDecl(t: OutputModelObjects.ContextTokenGetterDecl): Lines {
         const result = this.startRendering("ContextTokenGetterDecl");
 
         if (this.invariants.declaration) {
@@ -1051,9 +1060,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`, ``);
 
         return this.endRendering("ContextTokenGetterDecl", result);
-    };
+    }
 
-    protected override renderContextTokenListGetterDecl = (t: OutputModelObjects.ContextTokenListGetterDecl): Lines => {
+    protected override renderContextTokenListGetterDecl(t: OutputModelObjects.ContextTokenListGetterDecl): Lines {
         const result = this.startRendering("ContextTokenListGetterDecl");
 
         if (this.invariants.declaration) {
@@ -1068,10 +1077,10 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`, ``);
 
         return this.endRendering("ContextTokenListGetterDecl", result);
-    };
+    }
 
-    protected override renderContextTokenListIndexedGetterDecl = (
-        t: OutputModelObjects.ContextTokenListIndexedGetterDecl): Lines => {
+    protected override renderContextTokenListIndexedGetterDecl(
+        t: OutputModelObjects.ContextTokenListIndexedGetterDecl): Lines {
         const result = this.startRendering("ContextTokenListIndexedGetterDecl");
 
         if (this.invariants.declaration) {
@@ -1086,10 +1095,10 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`, ``);
 
         return this.endRendering("ContextTokenListIndexedGetterDecl", result);
-    };
+    }
 
-    protected override renderContextRuleListIndexedGetterDecl = (
-        r: OutputModelObjects.ContextRuleListIndexedGetterDecl): Lines => {
+    protected override renderContextRuleListIndexedGetterDecl(
+        r: OutputModelObjects.ContextRuleListIndexedGetterDecl): Lines {
         const result = this.startRendering("ContextRuleListIndexedGetterDecl");
 
         if (this.invariants.declaration) {
@@ -1104,9 +1113,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`, ``);
 
         return this.endRendering("ContextRuleListIndexedGetterDecl", result);
-    };
+    }
 
-    protected override renderExceptionClause = (srcOp: OutputModelObjects.ExceptionClause): Lines => {
+    protected override renderExceptionClause(srcOp: OutputModelObjects.ExceptionClause): Lines {
         const result = this.startRendering("ExceptionClause");
 
         result.push(`catch (${this.renderActionChunks(srcOp.catchArg.chunks)}) {`);
@@ -1114,9 +1123,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push("}");
 
         return this.endRendering("ExceptionClause", result);
-    };
+    }
 
-    protected override renderLL1AltBlock = (choice: OutputModelObjects.LL1AltBlock): Lines => {
+    protected override renderLL1AltBlock(choice: OutputModelObjects.LL1AltBlock): Lines {
         const result = this.startRendering("LL1AltBlock");
 
         result.push(`setState(${choice.stateNumber});`);
@@ -1158,9 +1167,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`);
 
         return this.endRendering("LL1AltBlock", result);
-    };
+    }
 
-    protected override renderLL1OptionalBlock = (choice: OutputModelObjects.LL1OptionalBlock): Lines => {
+    protected override renderLL1OptionalBlock(choice: OutputModelObjects.LL1OptionalBlock): Lines {
         const result: Lines = [];
         result.push(`setState(${choice.stateNumber});`);
 
@@ -1192,10 +1201,10 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`);
 
         return result;
-    };
+    }
 
-    protected override renderLL1OptionalBlockSingleAlt = (
-        choice: OutputModelObjects.LL1OptionalBlockSingleAlt): Lines => {
+    protected override renderLL1OptionalBlockSingleAlt(
+        choice: OutputModelObjects.LL1OptionalBlockSingleAlt): Lines {
         const result: Lines = this.startRendering("LL1OptionalBlockSingleAlt");
 
         result.push(`setState(${choice.stateNumber});`);
@@ -1214,9 +1223,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
 
         return this.endRendering("LL1OptionalBlockSingleAlt", result);
 
-    };
+    }
 
-    protected override renderLL1StarBlockSingleAlt = (choice: OutputModelObjects.LL1StarBlockSingleAlt): Lines => {
+    protected override renderLL1StarBlockSingleAlt(choice: OutputModelObjects.LL1StarBlockSingleAlt): Lines {
         const result: Lines = this.startRendering("LL1StarBlockSingleAlt");
 
         result.push(`setState(${choice.stateNumber});`);
@@ -1248,9 +1257,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`);
 
         return this.endRendering("LL1StarBlockSingleAlt", result);
-    };
+    }
 
-    protected override renderLL1PlusBlockSingleAlt = (choice: OutputModelObjects.LL1PlusBlockSingleAlt): Lines => {
+    protected override renderLL1PlusBlockSingleAlt(choice: OutputModelObjects.LL1PlusBlockSingleAlt): Lines {
         const result: Lines = this.startRendering("LL1PlusBlockSingleAlt");
 
         result.push(`setState(${choice.blockStartStateNumber});`); // Alt left block decision.
@@ -1276,9 +1285,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`} while (${this.renderSourceOps(srcOps).join("")});`);
 
         return this.endRendering("LL1PlusBlockSingleAlt", result);
-    };
+    }
 
-    protected override renderMatchToken = (m: OutputModelObjects.MatchToken): Lines => {
+    protected override renderMatchToken(m: OutputModelObjects.MatchToken): Lines {
         const result: Lines = this.startRendering("MatchToken");
 
         result.push(`setState(${m.stateNumber});`);
@@ -1292,33 +1301,33 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`${line}match(${this.invariants.recognizerName}::${m.escapedName});`);
 
         return this.endRendering("MatchToken", result);
-    };
+    }
 
-    protected override renderMatchSet = (m: OutputModelObjects.MatchSet): Lines => {
+    protected override renderMatchSet(m: OutputModelObjects.MatchSet): Lines {
         return this.renderCommonSetStuff(m, false);
-    };
+    }
 
-    protected override renderMatchNotSet = (m: OutputModelObjects.MatchNotSet): Lines => {
+    protected override renderMatchNotSet(m: OutputModelObjects.MatchNotSet): Lines {
         return this.renderCommonSetStuff(m, true);
-    };
+    }
 
-    protected override renderRuleContextDecl = (srcOp: OutputModelObjects.RuleContextDecl): Lines => {
+    protected override renderRuleContextDecl(srcOp: OutputModelObjects.RuleContextDecl): Lines {
         if (this.invariants.declaration) {
             return [`${this.invariants.recognizerName}::${srcOp.ctxName} *${srcOp.escapedName} = nullptr;`];
         }
 
         return [];
-    };
+    }
 
-    protected override renderRuleContextListDecl = (ruleDecl: OutputModelObjects.RuleContextListDecl): Lines => {
+    protected override renderRuleContextListDecl(ruleDecl: OutputModelObjects.RuleContextListDecl): Lines {
         if (this.invariants.declaration) {
             return [`std::vector<${ruleDecl.ctxName} *> ${ruleDecl.escapedName}`];
         }
 
         return [];
-    };
+    }
 
-    protected override renderStructDecl = (struct: OutputModelObjects.StructDecl): Lines => {
+    protected override renderStructDecl(struct: OutputModelObjects.StructDecl): Lines {
         const result = this.startRendering("StructDecl");
 
         if (this.invariants.declaration) {
@@ -1407,10 +1416,10 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(...this.renderDispatchMethods(struct));
 
         return this.endRendering("StructDecl", result);
-    };
+    }
 
-    protected override renderAltLabelStructDecl = (currentRule: OutputModelObjects.RuleFunction,
-        struct: OutputModelObjects.AltLabelStructDecl): Lines => {
+    protected override renderAltLabelStructDecl(currentRule: OutputModelObjects.RuleFunction,
+        struct: OutputModelObjects.AltLabelStructDecl): Lines {
         const result = this.startRendering("AltLabelStructDecl");
 
         if (this.invariants.declaration) {
@@ -1444,9 +1453,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(...this.renderDispatchMethods(struct));
 
         return this.endRendering("AltLabelStructDecl", result);
-    };
+    }
 
-    protected override renderTestSetInline = (s: OutputModelObjects.TestSetInline): Lines => {
+    protected override renderTestSetInline(s: OutputModelObjects.TestSetInline): Lines {
         const result = this.startRendering("TestSetInline");
 
         const localLines: Lines = [];
@@ -1464,37 +1473,37 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(localLines.join(" || "));
 
         return this.endRendering("TestSetInline", result);
-    };
+    }
 
-    protected override renderTokenDecl = (t: OutputModelObjects.TokenDecl): Lines => {
+    protected override renderTokenDecl(t: OutputModelObjects.TokenDecl): Lines {
         if (this.invariants.declaration) {
             return [`antlr4::${this.invariants.tokenLabelType} *${t.escapedName} = nullptr;`];
         }
 
         return [];
-    };
+    }
 
-    protected override renderTokenTypeDecl = (srcOp: OutputModelObjects.TokenTypeDecl): Lines => {
+    protected override renderTokenTypeDecl(srcOp: OutputModelObjects.TokenTypeDecl): Lines {
         if (this.invariants.declaration) {
             return [];
         }
 
         return [`size_t ${srcOp.escapedName} = 0;`];
-    };
+    }
 
-    protected override renderTokenListDecl = (t: OutputModelObjects.TokenListDecl): Lines => {
+    protected override renderTokenListDecl(t: OutputModelObjects.TokenListDecl): Lines {
         if (this.invariants.declaration) {
             return [`std::vector<antlr4::Token *> ${t.escapedName};`];
         }
 
         return [];
-    };
+    }
 
-    protected override renderThrowNoViableAlt = (srcOp: OutputModelObjects.ThrowNoViableAlt): Lines => {
+    protected override renderThrowNoViableAlt(srcOp: OutputModelObjects.ThrowNoViableAlt): Lines {
         return ["throw NoViableAltException(this);"];
-    };
+    }
 
-    protected override renderWildcard = (w: OutputModelObjects.Wildcard): Lines => {
+    protected override renderWildcard(w: OutputModelObjects.Wildcard): Lines {
         const result: Lines = this.startRendering("Wildcard");
 
         result.push(`setState(${w.stateNumber});`);
@@ -1508,9 +1517,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`${labels}matchWildcard();`);
 
         return result;;
-    };
+    }
 
-    protected override renderStarBlock = (choice: OutputModelObjects.StarBlock): Lines => {
+    protected override renderStarBlock(choice: OutputModelObjects.StarBlock): Lines {
         const result: Lines = this.startRendering("StarBlock");
 
         const blockAST = choice.ast as OptionalBlockAST;
@@ -1542,9 +1551,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`);
 
         return this.endRendering("StarBlock", result);
-    };
+    }
 
-    protected override renderPlusBlock = (choice: OutputModelObjects.PlusBlock): Lines => {
+    protected override renderPlusBlock(choice: OutputModelObjects.PlusBlock): Lines {
         const result: Lines = this.startRendering("PlusBlock");
 
         const blockAST = choice.ast as OptionalBlockAST;
@@ -1591,9 +1600,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`} while (alt != ${choice.exitAlt} && alt != atn::ATN::INVALID_ALT_NUMBER);`);
 
         return this.endRendering("PlusBlock", result);
-    };
+    }
 
-    protected override renderOptionalBlock = (choice: OutputModelObjects.OptionalBlock): Lines => {
+    protected override renderOptionalBlock(choice: OutputModelObjects.OptionalBlock): Lines {
         const result: Lines = this.startRendering("OptionalBlock");
 
         const guard = choice.predictionGuard;
@@ -1632,9 +1641,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         }
 
         return this.endRendering("OptionalBlock", result);
-    };
+    }
 
-    protected override renderAltBlock = (choice: OutputModelObjects.AltBlock): Lines => {
+    protected override renderAltBlock(choice: OutputModelObjects.AltBlock): Lines {
         const result: Lines = this.startRendering("AltBlock");
 
         result.push(`setState(${choice.stateNumber});`);
@@ -1667,19 +1676,19 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`);
 
         return this.endRendering("AltBlock", result);
-    };
+    }
 
-    protected override renderPredictionGuardCapture = (guard: OutputModelObjects.PredictionGuard): Lines => {
+    protected override renderPredictionGuardCapture(guard: OutputModelObjects.PredictionGuard): Lines {
         return [`${guard.test.varName} = _input->LA(1);`];
-    };
+    }
 
-    protected override renderPredictionGuardTest = (guard: OutputModelObjects.PredictionGuard): string => {
+    protected override renderPredictionGuardTest(guard: OutputModelObjects.PredictionGuard): string {
         const test = this.renderTestSetInline(guard.test).join("");
 
         return `getNumberOfSyntaxErrors() > 0 || ${test}`;
-    };
+    }
 
-    protected override renderInvokeRule = (r: OutputModelObjects.InvokeRule): Lines => {
+    protected override renderInvokeRule(r: OutputModelObjects.InvokeRule): Lines {
         const result: Lines = this.startRendering("InvokeRule");
 
         result.push(`setState(${r.stateNumber});`);
@@ -1705,9 +1714,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`${labels}${r.escapedName}(${args});`);
 
         return this.endRendering("InvokeRule", result);
-    };
+    }
 
-    protected override renderSemPred = (p: OutputModelObjects.SemPred): Lines => {
+    protected override renderSemPred(p: OutputModelObjects.SemPred): Lines {
         const result: Lines = this.startRendering("SemPred");
 
         result.push(`setState(${p.stateNumber});`, ``);
@@ -1718,9 +1727,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
             `${p.predicate}${failChunks.length > 0 ? failChunks + ", " : (p.msg ? p.msg + ", " : "")});`);
 
         return this.endRendering("SemPred", result);
-    };
+    }
 
-    protected override renderAction = (srcOp: OutputModelObjects.Action | undefined): Lines => {
+    protected override renderAction(srcOp: OutputModelObjects.Action | undefined): Lines {
         if (!srcOp) {
             return [];
         }
@@ -1729,7 +1738,7 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(...this.renderActionChunks(srcOp.chunks));
 
         return result;
-    };
+    }
 
     protected renderRuleActionFunction(r: OutputModelObjects.RuleActionFunction): Lines {
         const result = this.startRendering("RuleActionFunction");
@@ -1751,7 +1760,7 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         return this.endRendering("RuleActionFunction", result);
     }
 
-    protected override renderRuleSempredFunction = (r: OutputModelObjects.RuleSempredFunction): Lines => {
+    protected override renderRuleSempredFunction(r: OutputModelObjects.RuleSempredFunction): Lines {
         const result = this.startRendering("RuleSempredFunction");
 
         if (this.invariants.declaration) {
@@ -1776,9 +1785,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`, ``);
 
         return this.endRendering("RuleSempredFunction", result);
-    };
+    }
 
-    protected override renderSerializedATN = (model: OutputModelObjects.SerializedATN): Lines => {
+    protected override renderSerializedATN(model: OutputModelObjects.SerializedATN): Lines {
         const result = this.startRendering("SerializedATN");
 
         result.push(`  static const int32_t serializedATNSegment[] = {`);
@@ -1797,7 +1806,7 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`  }`);
 
         return this.endRendering("SerializedATN", result);
-    };
+    }
 
     /**
      * This method is part of the automated rendering of action chunks.
@@ -1806,9 +1815,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
      *
      * @returns Lines representing the action text.
      */
-    protected override renderActionText = (t: OutputModelObjects.ActionText): Lines => {
+    protected override renderActionText(t: OutputModelObjects.ActionText): Lines {
         return t.text ?? [];
-    };
+    }
 
     /**
      * Watch out, we have two methods with the same name but different casing!
@@ -1818,11 +1827,11 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
      *
      * @returns Lines representing the labelref.
      */
-    protected override renderLabelRef = (t: OutputModelObjects.LabelRef): Lines => {
+    protected override renderLabelRef(t: OutputModelObjects.LabelRef): Lines {
         const result = [this.renderContext(t) + `->${t.escapedName}`];
 
         return result;
-    };
+    }
 
     /**
      * Watch out, we have two methods with the same name but different casing!
@@ -1852,43 +1861,43 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
     }
 
     // Lexer command methods
-    protected override renderLexerSkipCommand = (): Lines => {
+    protected override renderLexerSkipCommand(): Lines {
         return ["skip();"];
-    };
+    }
 
-    protected override renderLexerMoreCommand = (): Lines => {
+    protected override renderLexerMoreCommand(): Lines {
         return ["more();"];
-    };
+    }
 
-    protected override renderLexerPopModeCommand = (): Lines => {
+    protected override renderLexerPopModeCommand(): Lines {
         return ["popMode();"];
-    };
+    }
 
-    protected override renderLexerTypeCommand = (arg: string): Lines => {
+    protected override renderLexerTypeCommand(arg: string): Lines {
         return [`setType(${arg});`];
-    };
+    }
 
-    protected override renderLexerChannelCommand = (arg: string): Lines => {
+    protected override renderLexerChannelCommand(arg: string): Lines {
         return [`setChannel(${arg});`];
-    };
+    }
 
-    protected override renderLexerModeCommand = (arg: string): Lines => {
+    protected override renderLexerModeCommand(arg: string): Lines {
         return [`setMode(${arg});`];
-    };
+    }
 
-    protected override renderLexerPushModeCommand = (arg: string): Lines => {
+    protected override renderLexerPushModeCommand(arg: string): Lines {
         return [`pushMode(${arg});`];
-    };
+    }
 
-    protected override renderArgRef = (t: OutputModelObjects.ArgRef): Lines => {
+    protected override renderArgRef(t: OutputModelObjects.ArgRef): Lines {
         if (this.invariants.declaration) {
             return [];
         }
 
         return [`_localctx->${t.escapedName}`];
-    };
+    }
 
-    protected override renderListLabelRef = (t: OutputModelObjects.ListLabelRef): Lines => {
+    protected override renderListLabelRef(t: OutputModelObjects.ListLabelRef): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -1897,26 +1906,26 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const name = this.renderListLabelName(t.escapedName);
 
         return [`${ctx}?->${name}`];
-    };
+    }
 
-    protected override renderLocalRef = (a: OutputModelObjects.LocalRef): Lines => {
+    protected override renderLocalRef(a: OutputModelObjects.LocalRef): Lines {
         if (this.invariants.declaration) {
             return [];
         }
 
         return [`_localctx->${a.escapedName}`];
-    };
+    }
 
-    protected override renderNonLocalAttrRef = (s: OutputModelObjects.NonLocalAttrRef): Lines => {
+    protected override renderNonLocalAttrRef(s: OutputModelObjects.NonLocalAttrRef): Lines {
         if (this.invariants.declaration) {
             return [];
         }
 
         // TODO: this doesn't seem right, but it's what was in the ST4 template.
         return [`((${this.toTitleCase(s.ruleName)}Context)getInvokingContext(${s.ruleIndex})).${s.escapedName}`];
-    };
+    }
 
-    protected override renderQRetValueRef = (a: OutputModelObjects.QRetValueRef): Lines => {
+    protected override renderQRetValueRef(a: OutputModelObjects.QRetValueRef): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -1924,17 +1933,17 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const ctx = this.renderContext(a);
 
         return [`${ctx}->${a.dict}!->${a.escapedName}`];
-    };
+    }
 
-    protected override renderRetValueRef = (t: OutputModelObjects.RetValueRef): Lines => {
+    protected override renderRetValueRef(t: OutputModelObjects.RetValueRef): Lines {
         if (this.invariants.declaration) {
             return [];
         }
 
         return [`_localctx->${t.escapedName}`];
-    };
+    }
 
-    protected override renderRulePropertyRef = (t: OutputModelObjects.RulePropertyRef): Lines => {
+    protected override renderRulePropertyRef(t: OutputModelObjects.RulePropertyRef): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -1943,9 +1952,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const ref = `${ctx}->${this.escapeIfNeeded(t.label)}`;
 
         return [`(${ref} != nullptr ? (${ref}->start) : nullptr)`];
-    };
+    }
 
-    protected override renderRulePropertyRefCtx = (t: OutputModelObjects.RulePropertyRefCtx): Lines => {
+    protected override renderRulePropertyRefCtx(t: OutputModelObjects.RulePropertyRefCtx): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -1954,17 +1963,17 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const ref = `${ctx}->${this.escapeIfNeeded(t.label)}`;
 
         return [ref];
-    };
+    }
 
-    protected override renderRulePropertyRefParser = (t: OutputModelObjects.RulePropertyRefParser): Lines => {
+    protected override renderRulePropertyRefParser(t: OutputModelObjects.RulePropertyRefParser): Lines {
         if (this.invariants.declaration) {
             return [];
         }
 
         return [`this`];
-    };
+    }
 
-    protected override renderRulePropertyRefStart = (t: OutputModelObjects.RulePropertyRefStart): Lines => {
+    protected override renderRulePropertyRefStart(t: OutputModelObjects.RulePropertyRefStart): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -1973,9 +1982,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const ref = `${ctx}->${this.escapeIfNeeded(t.label)}`;
 
         return [`(${ref} != nullptr ? (${ref}->start) : nullptr)`];
-    };
+    }
 
-    protected override renderRulePropertyRefStop = (t: OutputModelObjects.RulePropertyRefStop): Lines => {
+    protected override renderRulePropertyRefStop(t: OutputModelObjects.RulePropertyRefStop): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -1984,9 +1993,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const ref = `${ctx}->${this.escapeIfNeeded(t.label)}`;
 
         return [`(${ref} != nullptr ? (${ref}->stop) : nullptr)`];
-    };
+    }
 
-    protected override renderRulePropertyRefText = (t: OutputModelObjects.RulePropertyRefText): Lines => {
+    protected override renderRulePropertyRefText(t: OutputModelObjects.RulePropertyRefText): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -1996,9 +2005,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
 
         return [`(${ref} != nullptr ? _input->getText(${ref}->start, ` +
             `${ref}->stop) : nullptr)`];
-    };
+    }
 
-    protected override renderSetAttr = (s: OutputModelObjects.SetAttr): Lines => {
+    protected override renderSetAttr(s: OutputModelObjects.SetAttr): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -2009,50 +2018,50 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         }).join("");
 
         return [`${ctx}->${s.escapedName} = ${rhsChunks};`];
-    };
+    }
 
-    protected override renderSetNonLocalAttr = (s: OutputModelObjects.SetNonLocalAttr): Lines => {
+    protected override renderSetNonLocalAttr(s: OutputModelObjects.SetNonLocalAttr): Lines {
         const rhsChunks = s.rhsChunks.map((c) => {
             return this.renderActionChunks([c]);
         }).join("");
 
         return [`((${this.toTitleCase(s.ruleName)}Context)getInvokingContext(${s.ruleIndex})).${s.escapedName} = ` +
             `${rhsChunks};`];
-    };
+    }
 
-    protected override renderThisRulePropertyRefCtx = (t: OutputModelObjects.ThisRulePropertyRefCtx): Lines => {
+    protected override renderThisRulePropertyRefCtx(t: OutputModelObjects.ThisRulePropertyRefCtx): Lines {
         if (this.invariants.declaration) {
             return [];
         }
 
         return ["_localctx"];
-    };
+    }
 
-    protected override renderThisRulePropertyRefParser = (t: OutputModelObjects.ThisRulePropertyRefParser): Lines => {
+    protected override renderThisRulePropertyRefParser(t: OutputModelObjects.ThisRulePropertyRefParser): Lines {
         if (this.invariants.declaration) {
             return [];
         }
 
         return ["this"];
-    };
+    }
 
-    protected override renderThisRulePropertyRefStart = (t: OutputModelObjects.ThisRulePropertyRefStart): Lines => {
+    protected override renderThisRulePropertyRefStart(t: OutputModelObjects.ThisRulePropertyRefStart): Lines {
         return [`_localctx->start`];
-    };
+    }
 
-    protected override renderThisRulePropertyRefStop = (t: OutputModelObjects.ThisRulePropertyRefStop): Lines => {
+    protected override renderThisRulePropertyRefStop(t: OutputModelObjects.ThisRulePropertyRefStop): Lines {
         return [`_localctx->stop`];
-    };
+    }
 
-    protected override renderThisRulePropertyRefText = (t: OutputModelObjects.ThisRulePropertyRefText): Lines => {
+    protected override renderThisRulePropertyRefText(t: OutputModelObjects.ThisRulePropertyRefText): Lines {
         if (this.invariants.declaration) {
             return [];
         }
 
         return [`_input->getText(_localctx->start, _input->LT(-1))`];
-    };
+    }
 
-    protected override renderTokenPropertyRefChannel = (t: OutputModelObjects.TokenPropertyRefChannel): Lines => {
+    protected override renderTokenPropertyRefChannel(t: OutputModelObjects.TokenPropertyRefChannel): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -2061,9 +2070,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const ref = `${ctx}->${this.escapeIfNeeded(t.label)}`;
 
         return [`(${ref} != nullptr ? ${ref}->getChannel() : 0)`];
-    };
+    }
 
-    protected override renderTokenPropertyRefIndex = (t: OutputModelObjects.TokenPropertyRefIndex): Lines => {
+    protected override renderTokenPropertyRefIndex(t: OutputModelObjects.TokenPropertyRefIndex): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -2072,9 +2081,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const ref = `${ctx}->${this.escapeIfNeeded(t.label)}`;
 
         return [`(${ref} != nullptr ? ${ref}->getTokenIndex() : 0)`];
-    };
+    }
 
-    protected override renderTokenPropertyRefInt = (t: OutputModelObjects.TokenPropertyRefInt): Lines => {
+    protected override renderTokenPropertyRefInt(t: OutputModelObjects.TokenPropertyRefInt): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -2083,9 +2092,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const ref = `${ctx}->${this.escapeIfNeeded(t.label)}`;
 
         return [`(${ref} != nullptr ? std::stoi(${ref}->getText()) : 0)`];
-    };
+    }
 
-    protected override renderTokenPropertyRefLine = (t: OutputModelObjects.TokenPropertyRefLine): Lines => {
+    protected override renderTokenPropertyRefLine(t: OutputModelObjects.TokenPropertyRefLine): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -2094,9 +2103,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const ref = `${ctx}->${this.escapeIfNeeded(t.label)}`;
 
         return [`(${ref} != nullptr ? ${ref}->getLine() : 0)`];
-    };
+    }
 
-    protected override renderTokenPropertyRefPos = (t: OutputModelObjects.TokenPropertyRefPos): Lines => {
+    protected override renderTokenPropertyRefPos(t: OutputModelObjects.TokenPropertyRefPos): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -2105,9 +2114,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const ref = `${ctx}->${this.escapeIfNeeded(t.label)}`;
 
         return [`(${ref} != nullptr ? ${ref}->getCharPositionInLine() : 0)`];
-    };
+    }
 
-    protected override renderTokenPropertyRefText = (t: OutputModelObjects.TokenPropertyRefText): Lines => {
+    protected override renderTokenPropertyRefText(t: OutputModelObjects.TokenPropertyRefText): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -2116,9 +2125,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const ref = `${ctx}->${this.escapeIfNeeded(t.label)}`;
 
         return [`(${ref} != nullptr ? ${ref}->getText() : "")`];
-    };
+    }
 
-    protected override renderTokenPropertyRefType = (t: OutputModelObjects.TokenPropertyRefType): Lines => {
+    protected override renderTokenPropertyRefType(t: OutputModelObjects.TokenPropertyRefType): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -2127,9 +2136,9 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const ref = `${ctx}->${this.escapeIfNeeded(t.label)}`;
 
         return [`(${ref} != nullptr ? ${ref}->getType() : 0)`];
-    };
+    }
 
-    protected override renderTokenRef = (t: OutputModelObjects.TokenRef): Lines => {
+    protected override renderTokenRef(t: OutputModelObjects.TokenRef): Lines {
         if (this.invariants.declaration) {
             return [];
         }
@@ -2137,7 +2146,15 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const ctx = this.renderContext(t);
 
         return [`${ctx}-><t.escapedName>`];
-    };
+    }
+
+    protected override escapeCodePoint(codePoint: number): string {
+        if (Character.isSupplementaryCodePoint(codePoint)) {
+            return `\\U${codePoint.toString(16).toUpperCase().padStart(8, "0")}`;
+        }
+
+        return `\\u${codePoint.toString(16).toUpperCase().padStart(4, "0")}`;
+    }
 
     private renderParser(parserFile: OutputModelObjects.ParserFile,
         namedActions: Map<string, OutputModelObjects.Action>): Lines {
@@ -2293,7 +2310,7 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         if (parser.tokens.size > 0) {
             const block: Lines = [];
             block.push(`enum {`);
-            block.push(...this.renderList(this.renderMap(parser.tokens, 0, "${0} = ${1}"),
+            block.push(...this.renderList(this.renderMap({ map: parser.tokens, indent: 0, template: "${0} = ${1}" }),
                 { wrap: 67, indent: 2, separator: ", " }));
             block.push(`};`);
 
@@ -2559,7 +2576,7 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         const block: Lines = [];
         if (lexer.tokens.size > 0) {
             block.push(`enum {`);
-            block.push(...this.renderList(this.renderMap(lexer.tokens, 0, "${0} = ${1}"),
+            block.push(...this.renderList(this.renderMap({ map: lexer.tokens, indent: 0, template: "${0} = ${1}" }),
                 { wrap: 67, indent: 2, separator: ", " }));
             block.push(`};`);
 
@@ -2569,7 +2586,8 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
 
         if (lexer.escapedChannels.size > 0) {
             block.push(`enum {`);
-            block.push(...this.renderList(this.renderMap(lexer.escapedChannels, 0, "${0} = ${1}"),
+            block.push(...this.renderList(
+                this.renderMap({ map: lexer.escapedChannels, indent: 0, template: "${0} = ${1}" }),
                 { wrap: 67, indent: 2, separator: ", " }));
             block.push(`};`);
 
@@ -2687,7 +2705,7 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         return `((${shiftAmount} & ~ 0x3fULL) == 0`;
     };
 
-    private renderCommonSetStuff = (m: OutputModelObjects.MatchSet, invert: boolean): Lines => {
+    private renderCommonSetStuff(m: OutputModelObjects.MatchSet, invert: boolean): Lines {
         const result: Lines = this.startRendering("CommonSetStuff");
 
         result.push(`setState(${m.stateNumber});`);
@@ -2727,7 +2745,7 @@ export class CppTargetGenerator extends GeneratorBase implements ITargetGenerato
         result.push(`}`);
 
         return this.endRendering("CommonSetStuff", result);
-    };
+    }
 
     /**
      * Renders the prediction of a loop iteration, guarded when the loop has a usable FIRST-set rejection

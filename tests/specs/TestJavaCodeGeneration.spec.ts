@@ -250,8 +250,20 @@ describe("TestJavaCodeGeneration", () => {
 
     it("Test file", () => {
         const render = (parserName: string | undefined, startRule: string | undefined) => {
-            return javaGenerator.renderTestFile("T", "TLexer", parserName, startRule, true, false, false, false,
-                false, false, "LL", true);
+            return javaGenerator.renderTestFile({
+                grammarName: "T",
+                lexerName: "TLexer",
+                parserName,
+                parserStartRuleName: startRule,
+                showDiagnosticErrors: true,
+                traceATN: false,
+                profile: false,
+                showDFA: false,
+                useListener: false,
+                useVisitor: false,
+                predictionMode: "LL",
+                buildParseTree: true,
+            });
         };
 
         const parserTest = render("TParser", "a");
@@ -324,8 +336,20 @@ describe("TestJavaCodeGeneration", () => {
         expect(code).toContain("return true // trailing comment\n;");
 
         // The test driver calls the escaped start rule.
-        const driver = javaGenerator.renderTestFile("K", "KLexer", "KParser", "default", false, false, false, false,
-            false, false, "LL", true);
+        const driver = javaGenerator.renderTestFile({
+            grammarName: "K",
+            lexerName: "KLexer",
+            parserName: "KParser",
+            parserStartRuleName: "default",
+            showDiagnosticErrors: false,
+            traceATN: false,
+            profile: false,
+            showDFA: false,
+            useListener: false,
+            useVisitor: false,
+            predictionMode: "LL",
+            buildParseTree: true,
+        });
         expect(driver).toContain("ParserRuleContext tree = parser.default_();");
     });
 

@@ -8,8 +8,10 @@
 // cspell: ignore associatedtype deinit typealias nonmutating castdown precpred sempred _prevctx discardable Labelref
 
 import {
-    antlrVersion, type CodePoint, GeneratorBase, type GrammarASTWithOptions, type IGenerationOptions,
-    type ITargetGenerator, type Lines, type NamedActions, type OptionalBlockAST, OutputModelObjects,
+    antlrVersion, type CodePoint, GeneratorBase, type GrammarASTWithOptions,
+    type IRenderFileParameters, type IRenderRecRuleAltStartActionParameters,
+    type IRenderRecRuleLabeledAltStartActionParameters, type IRenderTestFileParameters, type ITargetGenerator,
+    type Lines, type NamedActions, type OptionalBlockAST, OutputModelObjects,
 } from "@antlr-ng/antlr-ng";
 
 export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenerator {
@@ -17,7 +19,7 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
     public static readonly languageSpecifiers = ["swift"];
 
     public readonly id = "generator.default.swift";
-    public readonly version = "1.0.0";
+    public readonly version = "2.0.0";
 
     public readonly language = SwiftTargetGenerator.language;
     public readonly languageSpecifiers = SwiftTargetGenerator.languageSpecifiers;
@@ -80,8 +82,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         this.escapeMap.set(0, "\\0");
     }
 
-    public renderParserFile = (parserFile: OutputModelObjects.ParserFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderParserFile(
+        { file: parserFile, declaration, options }: IRenderFileParameters<OutputModelObjects.ParserFile>,
+    ): string {
         const parser = parserFile.parser;
         this.invariants.recognizerName = parser.name;
         this.invariants.grammarName = parser.grammarName;
@@ -102,10 +105,11 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         this.append(result, this.renderParser(parser, parserFile.namedActions));
 
         return this.finish(result);
-    };
+    }
 
-    public renderLexerFile = (lexerFile: OutputModelObjects.LexerFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderLexerFile(
+        { file: lexerFile, declaration, options }: IRenderFileParameters<OutputModelObjects.LexerFile>,
+    ): string {
         const lexer = lexerFile.lexer;
         this.invariants.recognizerName = lexer.name;
         this.invariants.grammarName = lexer.grammarName;
@@ -124,10 +128,11 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         this.append(result, this.renderLexer(lexer, lexerFile.namedActions));
 
         return this.finish(result);
-    };
+    }
 
-    public renderListenerFile = (listenerFile: OutputModelObjects.ListenerFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderListenerFile(
+        { file: listenerFile, declaration, options }: IRenderFileParameters<OutputModelObjects.ListenerFile>,
+    ): string {
         this.invariants.grammarName = listenerFile.grammarName;
         this.invariants.grammarFileName = listenerFile.grammarFileName;
         this.accessLevel = listenerFile.accessLevel;
@@ -191,10 +196,11 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         result.push(`}`);
 
         return this.finish(result);
-    };
+    }
 
-    public renderBaseListenerFile = (listenerFile: OutputModelObjects.ListenerFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderBaseListenerFile(
+        { file: listenerFile, declaration, options }: IRenderFileParameters<OutputModelObjects.ListenerFile>,
+    ): string {
         this.invariants.grammarName = listenerFile.grammarName;
         this.invariants.grammarFileName = listenerFile.grammarFileName;
         this.accessLevel = listenerFile.accessLevel;
@@ -263,10 +269,11 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.finish(result);
-    };
+    }
 
-    public renderVisitorFile = (visitorFile: OutputModelObjects.VisitorFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderVisitorFile(
+        { file: visitorFile, declaration, options }: IRenderFileParameters<OutputModelObjects.VisitorFile>,
+    ): string {
         this.invariants.grammarName = visitorFile.grammarName;
         this.invariants.grammarFileName = visitorFile.grammarFileName;
         this.accessLevel = visitorFile.accessLevel;
@@ -323,10 +330,11 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         result.push(`}`);
 
         return this.finish(result);
-    };
+    }
 
-    public renderBaseVisitorFile = (visitorFile: OutputModelObjects.VisitorFile, declaration: boolean,
-        options: IGenerationOptions): string => {
+    public override renderBaseVisitorFile(
+        { file: visitorFile, declaration, options }: IRenderFileParameters<OutputModelObjects.VisitorFile>,
+    ): string {
         this.invariants.grammarName = visitorFile.grammarName;
         this.invariants.grammarFileName = visitorFile.grammarFileName;
         this.accessLevel = visitorFile.accessLevel;
@@ -369,47 +377,48 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         result.push(`}`);
 
         return this.finish(result);
-    };
+    }
 
     // Note: the rec rule helpers return a single line with embedded line breaks, because their result is
     // run through the action translator, which concatenates all lines.
-    public renderRecRuleReplaceContext = (ctxName: string): Lines => {
+    public override renderRecRuleReplaceContext(ctxName: string): Lines {
         return [
             `_localctx = ${ctxName}Context(_localctx)\n` +
             `_ctx = _localctx\n` +
             `_prevctx = _localctx`,
         ];
-    };
+    }
 
-    public renderRecRuleAltPredicate = (ruleName: string, opPrec: number): Lines => {
+    public override renderRecRuleAltPredicate(ruleName: string, opPrec: number): Lines {
         return [
             `precpred(_ctx, ${opPrec})`,
         ];
-    };
+    }
 
-    public renderRecRuleSetReturnAction = (src: string, name: string): Lines => {
+    public override renderRecRuleSetReturnAction(src: string, name: string): Lines {
         return [
             `$${name} = $${src}.${name}`,
         ];
-    };
+    }
 
-    public renderRecRuleSetStopToken = (): Lines => {
+    public override renderRecRuleSetStopToken(): Lines {
         return [
             `_ctx!.stop = try _input.LT(-1)`,
         ];
-    };
+    }
 
-    public renderRecRuleSetPrevCtx = (): Lines => {
+    public override renderRecRuleSetPrevCtx(): Lines {
         return [
             `if _parseListeners != nil {\n` +
             `\ttry triggerExitRuleEvent()\n` +
             `}\n` +
             `_prevctx = _localctx`,
         ];
-    };
+    }
 
-    public renderRecRuleLabeledAltStartAction = (parserName: string, ruleName: string, currentAltLabel: string,
-        label: string | undefined, isListLabel: boolean): Lines => {
+    public override renderRecRuleLabeledAltStartAction({
+        parserName, ruleName, currentAltLabel, label, isListLabel,
+    }: IRenderRecRuleLabeledAltStartActionParameters): Lines {
         const altContext = `${this.toTitleCase(currentAltLabel)}Context`;
         const result: Lines = [
             `_localctx = ${altContext}(${this.toTitleCase(ruleName)}Context(_parentctx, _parentState))`,
@@ -426,10 +435,11 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         result.push(`try pushNewRecursionContext(_localctx, _startState, ${parserName}.RULE_${ruleName})`);
 
         return [result.join("\n")];
-    };
+    }
 
-    public renderRecRuleAltStartAction = (parserName: string, ruleName: string, ctxName: string,
-        label: string | undefined, isListLabel: boolean): Lines => {
+    public override renderRecRuleAltStartAction({
+        parserName, ruleName, ctxName, label, isListLabel,
+    }: IRenderRecRuleAltStartActionParameters): Lines {
         const result: Lines = [
             `_localctx = ${this.toTitleCase(ctxName)}Context(_parentctx, _parentState)`,
         ];
@@ -445,12 +455,12 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         result.push(`try pushNewRecursionContext(_localctx, _startState, ${parserName}.RULE_${ruleName})`);
 
         return [result.join("\n")];
-    };
+    }
 
-    public renderTestFile = (grammarName: string, lexerName: string, parserName: string | undefined,
-        parserStartRuleName: string | undefined, showDiagnosticErrors: boolean, traceATN: boolean, profile: boolean,
-        showDFA: boolean, useListener: boolean, useVisitor: boolean, predictionMode: string, buildParseTree: boolean,
-    ): string => {
+    public override renderTestFile({
+        grammarName, lexerName, parserName, parserStartRuleName, showDiagnosticErrors, traceATN, profile, showDFA,
+        useListener, useVisitor, predictionMode, buildParseTree,
+    }: IRenderTestFileParameters): string {
         const result: Lines = [
             `import Antlr4`,
             `import Foundation`,
@@ -524,7 +534,7 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         }
 
         return this.finish(result);
-    };
+    }
 
     public override get charValueEscapeMap(): Map<CodePoint, string> {
         return this.escapeMap;
@@ -549,12 +559,12 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         ];
     }
 
-    protected override renderTypedContext = (ctx: OutputModelObjects.StructDecl): string => {
+    protected override renderTypedContext(ctx: OutputModelObjects.StructDecl): string {
         return `_localctx.castdown(${ctx.name}.self)`;
-    };
+    }
 
-    protected override renderRuleFunction = (namedActions: NamedActions,
-        currentRule: OutputModelObjects.RuleFunction): Lines => {
+    protected override renderRuleFunction(namedActions: NamedActions,
+        currentRule: OutputModelObjects.RuleFunction): Lines {
         const result = this.startRendering("RuleFunction");
 
         this.append(result, this.renderStructDecl(currentRule.ruleCtx));
@@ -614,10 +624,10 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("RuleFunction", result);
-    };
+    }
 
-    protected override renderLeftRecursiveRuleFunction = (namedActions: NamedActions,
-        currentRule: OutputModelObjects.LeftRecursiveRuleFunction): Lines => {
+    protected override renderLeftRecursiveRuleFunction(namedActions: NamedActions,
+        currentRule: OutputModelObjects.LeftRecursiveRuleFunction): Lines {
         const result = this.startRendering("LeftRecursiveRuleFunction");
 
         this.append(result, this.renderStructDecl(currentRule.ruleCtx));
@@ -677,15 +687,15 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("LeftRecursiveRuleFunction", result);
-    };
+    }
 
-    protected override renderAddToLabelList = (srcOp: OutputModelObjects.AddToLabelList): Lines => {
+    protected override renderAddToLabelList(srcOp: OutputModelObjects.AddToLabelList): Lines {
         return [
             `${this.renderContext(srcOp.label)}.${srcOp.listName}.append(${this.renderLabelref(srcOp.label)})`,
         ];
-    };
+    }
 
-    protected override renderVisitorDispatchMethod = (struct: OutputModelObjects.StructDecl): Lines => {
+    protected override renderVisitorDispatchMethod(struct: OutputModelObjects.StructDecl): Lines {
         const name = this.toTitleCase(struct.derivedFromName);
         const grammarName = this.invariants.grammarName;
 
@@ -703,10 +713,10 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
             `\t}`,
             `}`,
         ];
-    };
+    }
 
-    protected override renderListenerDispatchMethod = (struct: OutputModelObjects.StructDecl,
-        method: OutputModelObjects.ListenerDispatchMethod): Lines => {
+    protected override renderListenerDispatchMethod(struct: OutputModelObjects.StructDecl,
+        method: OutputModelObjects.ListenerDispatchMethod): Lines {
         const enterExit = method.isEnter ? "enter" : "exit";
         const grammarName = this.invariants.grammarName;
 
@@ -718,28 +728,28 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
             `\t}`,
             `}`,
         ];
-    };
+    }
 
-    protected override renderAttributeDecl = (d: OutputModelObjects.AttributeDecl): Lines => {
+    protected override renderAttributeDecl(d: OutputModelObjects.AttributeDecl): Lines {
         return [
             `${d.escapedName}: ${this.mapType(d.type)}` + (d.initValue ? ` = ${d.initValue}` : `!`),
         ];
-    };
+    }
 
-    protected override renderCaptureNextToken = (d: OutputModelObjects.CaptureNextToken): Lines => {
+    protected override renderCaptureNextToken(d: OutputModelObjects.CaptureNextToken): Lines {
         return [
             `${d.varName} = try _input.LT(1)`,
         ];
-    };
+    }
 
-    protected override renderCaptureNextTokenType = (srcOp: OutputModelObjects.CaptureNextTokenType): Lines => {
+    protected override renderCaptureNextTokenType(srcOp: OutputModelObjects.CaptureNextTokenType): Lines {
         return [
             `${srcOp.varName} = try _input.LA(1)`,
         ];
-    };
+    }
 
-    protected override renderCodeBlockForOuterMostAlt = (
-        currentOuterMostAltCodeBlock: OutputModelObjects.CodeBlockForOuterMostAlt): Lines => {
+    protected override renderCodeBlockForOuterMostAlt(
+        currentOuterMostAltCodeBlock: OutputModelObjects.CodeBlockForOuterMostAlt): Lines {
         const result: Lines = this.startRendering("CodeBlockForOuterMostAlt");
 
         if (currentOuterMostAltCodeBlock.altLabel) {
@@ -754,9 +764,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("CodeBlockForOuterMostAlt", result);
-    };
+    }
 
-    protected override renderContextRuleGetterDecl = (r: OutputModelObjects.ContextRuleGetterDecl): Lines => {
+    protected override renderContextRuleGetterDecl(r: OutputModelObjects.ContextRuleGetterDecl): Lines {
         if (r.signature) {
             return [];
         }
@@ -767,9 +777,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
             `\treturn getRuleContext(${r.ctxName}.self, 0)`,
             `}`,
         ];
-    };
+    }
 
-    protected override renderContextRuleListGetterDecl = (r: OutputModelObjects.ContextRuleListGetterDecl): Lines => {
+    protected override renderContextRuleListGetterDecl(r: OutputModelObjects.ContextRuleListGetterDecl): Lines {
         if (r.signature) {
             return [];
         }
@@ -780,10 +790,10 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
             `\treturn getRuleContexts(${r.ctxName}.self)`,
             `}`,
         ];
-    };
+    }
 
-    protected override renderContextRuleListIndexedGetterDecl = (
-        r: OutputModelObjects.ContextRuleListIndexedGetterDecl): Lines => {
+    protected override renderContextRuleListIndexedGetterDecl(
+        r: OutputModelObjects.ContextRuleListIndexedGetterDecl): Lines {
         if (r.signature) {
             return [];
         }
@@ -794,9 +804,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
             `\treturn getRuleContext(${r.ctxName}.self, i)`,
             `}`,
         ];
-    };
+    }
 
-    protected override renderContextTokenGetterDecl = (t: OutputModelObjects.ContextTokenGetterDecl): Lines => {
+    protected override renderContextTokenGetterDecl(t: OutputModelObjects.ContextTokenGetterDecl): Lines {
         if (t.signature) {
             return [];
         }
@@ -807,9 +817,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
             `\treturn getToken(${this.invariants.recognizerName}.Tokens.${t.escapedName}.rawValue, 0)`,
             `}`,
         ];
-    };
+    }
 
-    protected override renderContextTokenListGetterDecl = (t: OutputModelObjects.ContextTokenListGetterDecl): Lines => {
+    protected override renderContextTokenListGetterDecl(t: OutputModelObjects.ContextTokenListGetterDecl): Lines {
         if (t.signature) {
             return [];
         }
@@ -820,10 +830,10 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
             `\treturn getTokens(${this.invariants.recognizerName}.Tokens.${t.escapedName}.rawValue)`,
             `}`,
         ];
-    };
+    }
 
-    protected override renderContextTokenListIndexedGetterDecl = (
-        t: OutputModelObjects.ContextTokenListIndexedGetterDecl): Lines => {
+    protected override renderContextTokenListIndexedGetterDecl(
+        t: OutputModelObjects.ContextTokenListIndexedGetterDecl): Lines {
         if (t.signature) {
             return [];
         }
@@ -834,9 +844,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
             `\treturn getToken(${this.invariants.recognizerName}.Tokens.${t.escapedName}.rawValue, i)`,
             `}`,
         ];
-    };
+    }
 
-    protected override renderExceptionClause = (srcOp: OutputModelObjects.ExceptionClause): Lines => {
+    protected override renderExceptionClause(srcOp: OutputModelObjects.ExceptionClause): Lines {
         const result = this.startRendering("ExceptionClause");
 
         result.push(
@@ -846,9 +856,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("ExceptionClause", result);
-    };
+    }
 
-    protected override renderLL1AltBlock = (choice: OutputModelObjects.LL1AltBlock): Lines => {
+    protected override renderLL1AltBlock(choice: OutputModelObjects.LL1AltBlock): Lines {
         const result = this.startRendering("LL1AltBlock");
 
         result.push(...this.renderSync(choice.stateNumber));
@@ -879,9 +889,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("LL1AltBlock", result);
-    };
+    }
 
-    protected override renderLL1OptionalBlock = (choice: OutputModelObjects.LL1OptionalBlock): Lines => {
+    protected override renderLL1OptionalBlock(choice: OutputModelObjects.LL1OptionalBlock): Lines {
         const result = this.startRendering("LL1OptionalBlock");
 
         result.push(
@@ -907,10 +917,10 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("LL1OptionalBlock", result);
-    };
+    }
 
-    protected override renderLL1OptionalBlockSingleAlt = (
-        choice: OutputModelObjects.LL1OptionalBlockSingleAlt): Lines => {
+    protected override renderLL1OptionalBlockSingleAlt(
+        choice: OutputModelObjects.LL1OptionalBlockSingleAlt): Lines {
         const result: Lines = this.startRendering("LL1OptionalBlockSingleAlt");
 
         result.push(
@@ -926,9 +936,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         result.push(`}`);
 
         return this.endRendering("LL1OptionalBlockSingleAlt", result);
-    };
+    }
 
-    protected override renderLL1StarBlockSingleAlt = (choice: OutputModelObjects.LL1StarBlockSingleAlt): Lines => {
+    protected override renderLL1StarBlockSingleAlt(choice: OutputModelObjects.LL1StarBlockSingleAlt): Lines {
         const result: Lines = this.startRendering("LL1StarBlockSingleAlt");
 
         result.push(
@@ -948,9 +958,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("LL1StarBlockSingleAlt", result);
-    };
+    }
 
-    protected override renderLL1PlusBlockSingleAlt = (choice: OutputModelObjects.LL1PlusBlockSingleAlt): Lines => {
+    protected override renderLL1PlusBlockSingleAlt(choice: OutputModelObjects.LL1PlusBlockSingleAlt): Lines {
         const result: Lines = this.startRendering("LL1PlusBlockSingleAlt");
 
         result.push(
@@ -970,9 +980,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("LL1PlusBlockSingleAlt", result);
-    };
+    }
 
-    protected override renderMatchToken = (m: OutputModelObjects.MatchToken): Lines => {
+    protected override renderMatchToken(m: OutputModelObjects.MatchToken): Lines {
         const result: Lines = this.startRendering("MatchToken");
 
         const call = `try match(${this.invariants.recognizerName}.Tokens.${m.escapedName}.rawValue)`;
@@ -982,29 +992,29 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("MatchToken", result);
-    };
+    }
 
-    protected override renderMatchSet = (m: OutputModelObjects.MatchSet): Lines => {
+    protected override renderMatchSet(m: OutputModelObjects.MatchSet): Lines {
         return this.renderCommonSetStuff(m, false);
-    };
+    }
 
-    protected override renderMatchNotSet = (m: OutputModelObjects.MatchNotSet): Lines => {
+    protected override renderMatchNotSet(m: OutputModelObjects.MatchNotSet): Lines {
         return this.renderCommonSetStuff(m, true);
-    };
+    }
 
-    protected override renderRuleContextDecl = (srcOp: OutputModelObjects.RuleContextDecl): Lines => {
+    protected override renderRuleContextDecl(srcOp: OutputModelObjects.RuleContextDecl): Lines {
         return [
             `${srcOp.escapedName}: ${srcOp.ctxName}!`,
         ];
-    };
+    }
 
-    protected override renderRuleContextListDecl = (ruleDecl: OutputModelObjects.RuleContextListDecl): Lines => {
+    protected override renderRuleContextListDecl(ruleDecl: OutputModelObjects.RuleContextListDecl): Lines {
         return [
             `${ruleDecl.escapedName}: [${ruleDecl.ctxName}] = [${ruleDecl.ctxName}]()`,
         ];
-    };
+    }
 
-    protected override renderStructDecl = (struct: OutputModelObjects.StructDecl): Lines => {
+    protected override renderStructDecl(struct: OutputModelObjects.StructDecl): Lines {
         const result = this.startRendering("StructDecl");
 
         const superClass = this.invariants.contextSuperClass ?? "ParserRuleContext";
@@ -1074,10 +1084,10 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         result.push(`}`);
 
         return this.endRendering("StructDecl", result);
-    };
+    }
 
-    protected override renderAltLabelStructDecl = (currentRule: OutputModelObjects.RuleFunction,
-        struct: OutputModelObjects.AltLabelStructDecl): Lines => {
+    protected override renderAltLabelStructDecl(currentRule: OutputModelObjects.RuleFunction,
+        struct: OutputModelObjects.AltLabelStructDecl): Lines {
         const result = this.startRendering("AltLabelStructDecl");
 
         const parentContext = `${this.toTitleCase(currentRule.name)}Context`;
@@ -1099,9 +1109,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("AltLabelStructDecl", result);
-    };
+    }
 
-    protected override renderTestSetInline = (s: OutputModelObjects.TestSetInline): Lines => {
+    protected override renderTestSetInline(s: OutputModelObjects.TestSetInline): Lines {
         const result = this.startRendering("TestSetInline");
 
         const parts: string[] = [];
@@ -1116,35 +1126,35 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         result.push(parts.join(" || "));
 
         return this.endRendering("TestSetInline", result);
-    };
+    }
 
-    protected override renderTokenDecl = (t: OutputModelObjects.TokenDecl): Lines => {
+    protected override renderTokenDecl(t: OutputModelObjects.TokenDecl): Lines {
         return [
             `${t.escapedName}: ${this.invariants.tokenLabelType}!`,
         ];
-    };
+    }
 
-    protected override renderTokenTypeDecl = (srcOp: OutputModelObjects.TokenTypeDecl): Lines => {
+    protected override renderTokenTypeDecl(srcOp: OutputModelObjects.TokenTypeDecl): Lines {
         return [
             `var ${srcOp.escapedName}: Int = 0`,
         ];
-    };
+    }
 
-    protected override renderTokenListDecl = (t: OutputModelObjects.TokenListDecl): Lines => {
+    protected override renderTokenListDecl(t: OutputModelObjects.TokenListDecl): Lines {
         const tokenType = this.invariants.tokenLabelType;
 
         return [
             `${t.escapedName}: [${tokenType}] = [${tokenType}]()`,
         ];
-    };
+    }
 
-    protected override renderThrowNoViableAlt = (srcOp: OutputModelObjects.ThrowNoViableAlt): Lines => {
+    protected override renderThrowNoViableAlt(srcOp: OutputModelObjects.ThrowNoViableAlt): Lines {
         return [
             `throw ANTLRException.recognition(e: NoViableAltException(self))`,
         ];
-    };
+    }
 
-    protected override renderWildcard = (w: OutputModelObjects.Wildcard): Lines => {
+    protected override renderWildcard(w: OutputModelObjects.Wildcard): Lines {
         const result: Lines = this.startRendering("Wildcard");
 
         result.push(
@@ -1153,9 +1163,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("Wildcard", result);
-    };
+    }
 
-    protected override renderStarBlock = (choice: OutputModelObjects.StarBlock): Lines => {
+    protected override renderStarBlock(choice: OutputModelObjects.StarBlock): Lines {
         const result: Lines = this.startRendering("StarBlock");
 
         const blockAST = choice.ast as OptionalBlockAST;
@@ -1181,9 +1191,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("StarBlock", result);
-    };
+    }
 
-    protected override renderPlusBlock = (choice: OutputModelObjects.PlusBlock): Lines => {
+    protected override renderPlusBlock(choice: OutputModelObjects.PlusBlock): Lines {
         const result: Lines = this.startRendering("PlusBlock");
 
         const blockAST = choice.ast as OptionalBlockAST;
@@ -1217,9 +1227,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("PlusBlock", result);
-    };
+    }
 
-    protected override renderOptionalBlock = (choice: OutputModelObjects.OptionalBlock): Lines => {
+    protected override renderOptionalBlock(choice: OutputModelObjects.OptionalBlock): Lines {
         const result: Lines = this.startRendering("OptionalBlock");
 
         const blockAST = choice.ast as OptionalBlockAST;
@@ -1252,9 +1262,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         }
 
         return this.endRendering("OptionalBlock", result);
-    };
+    }
 
-    protected override renderAltBlock = (choice: OutputModelObjects.AltBlock): Lines => {
+    protected override renderAltBlock(choice: OutputModelObjects.AltBlock): Lines {
         const result: Lines = this.startRendering("AltBlock");
 
         result.push(...this.renderSync(choice.stateNumber));
@@ -1283,19 +1293,19 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("AltBlock", result);
-    };
+    }
 
-    protected override renderPredictionGuardCapture = (guard: OutputModelObjects.PredictionGuard): Lines => {
+    protected override renderPredictionGuardCapture(guard: OutputModelObjects.PredictionGuard): Lines {
         return [`${guard.test.varName} = try _input.LA(1)`];
-    };
+    }
 
-    protected override renderPredictionGuardTest = (guard: OutputModelObjects.PredictionGuard): string => {
+    protected override renderPredictionGuardTest(guard: OutputModelObjects.PredictionGuard): string {
         const test = this.renderTestSetInline(guard.test).join("");
 
         return `getNumberOfSyntaxErrors() > 0 || ${test}`;
-    };
+    }
 
-    protected override renderInvokeRule = (r: OutputModelObjects.InvokeRule): Lines => {
+    protected override renderInvokeRule(r: OutputModelObjects.InvokeRule): Lines {
         const result: Lines = this.startRendering("InvokeRule");
 
         const ast = r.ast as GrammarASTWithOptions | undefined;
@@ -1313,9 +1323,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("InvokeRule", result);
-    };
+    }
 
-    protected override renderSemPred = (p: OutputModelObjects.SemPred): Lines => {
+    protected override renderSemPred(p: OutputModelObjects.SemPred): Lines {
         const result: Lines = this.startRendering("SemPred");
 
         const chunks = this.renderActionChunks(p.chunks).join("");
@@ -1336,9 +1346,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("SemPred", result);
-    };
+    }
 
-    protected override renderAction = (srcOp?: OutputModelObjects.Action): Lines => {
+    protected override renderAction(srcOp?: OutputModelObjects.Action): Lines {
         if (!srcOp) {
             return [];
         }
@@ -1349,7 +1359,7 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         }
 
         return text.split("\n");
-    };
+    }
 
     protected renderRuleActionFunction(r: OutputModelObjects.RuleActionFunction): Lines {
         const result = this.startRendering("RuleActionFunction");
@@ -1377,7 +1387,7 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         return this.endRendering("RuleActionFunction", result);
     }
 
-    protected override renderRuleSempredFunction = (r: OutputModelObjects.RuleSempredFunction): Lines => {
+    protected override renderRuleSempredFunction(r: OutputModelObjects.RuleSempredFunction): Lines {
         const result = this.startRendering("RuleSempredFunction");
 
         result.push(
@@ -1396,9 +1406,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("RuleSempredFunction", result);
-    };
+    }
 
-    protected override renderSerializedATN = (model: OutputModelObjects.SerializedATN): Lines => {
+    protected override renderSerializedATN(model: OutputModelObjects.SerializedATN): Lines {
         const result = this.startRendering("SerializedATN");
 
         result.push(`\tstatic let _serializedATN: [Int] = [`);
@@ -1406,7 +1416,7 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         result.push(`\t]`);
 
         return this.endRendering("SerializedATN", result);
-    };
+    }
 
     /**
      * This method is part of the automated rendering of action chunks.
@@ -1415,9 +1425,9 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
      *
      * @returns Lines representing the action text.
      */
-    protected override renderActionText = (t: OutputModelObjects.ActionText): Lines => {
+    protected override renderActionText(t: OutputModelObjects.ActionText): Lines {
         return t.text ?? [];
-    };
+    }
 
     /**
      * Watch out, we have two methods with the same name but different casing!
@@ -1427,11 +1437,11 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
      *
      * @returns Lines representing the labelref.
      */
-    protected override renderLabelRef = (t: OutputModelObjects.LabelRef): Lines => {
+    protected override renderLabelRef(t: OutputModelObjects.LabelRef): Lines {
         return [
             `${this.renderContext(t)}.${t.escapedName}`,
         ];
-    };
+    }
 
     /**
      * Watch out, we have two methods with the same name but different casing!
@@ -1464,130 +1474,130 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
 
     // Lexer command methods. These are only used for custom lexer commands, the standard commands are
     // handled by the lexer ATN directly.
-    protected override renderLexerSkipCommand = (): Lines => {
+    protected override renderLexerSkipCommand(): Lines {
         return [
             "skip()",
         ];
-    };
+    }
 
-    protected override renderLexerMoreCommand = (): Lines => {
+    protected override renderLexerMoreCommand(): Lines {
         return [
             "more()",
         ];
-    };
+    }
 
-    protected override renderLexerPopModeCommand = (): Lines => {
+    protected override renderLexerPopModeCommand(): Lines {
         return [
             "popMode()",
         ];
-    };
+    }
 
-    protected override renderLexerTypeCommand = (arg: string): Lines => {
+    protected override renderLexerTypeCommand(arg: string): Lines {
         return [
             `_type = ${arg}`,
         ];
-    };
+    }
 
-    protected override renderLexerChannelCommand = (arg: string): Lines => {
+    protected override renderLexerChannelCommand(arg: string): Lines {
         return [
             `_channel = ${arg}`,
         ];
-    };
+    }
 
-    protected override renderLexerModeCommand = (arg: string): Lines => {
+    protected override renderLexerModeCommand(arg: string): Lines {
         return [
             `_mode = ${arg}`,
         ];
-    };
+    }
 
-    protected override renderLexerPushModeCommand = (arg: string): Lines => {
+    protected override renderLexerPushModeCommand(arg: string): Lines {
         return [
             `pushMode(${arg})`,
         ];
-    };
+    }
 
-    protected override renderArgRef = (t: OutputModelObjects.ArgRef): Lines => {
+    protected override renderArgRef(t: OutputModelObjects.ArgRef): Lines {
         return [
             `_localctx.${t.escapedName}`,
         ];
-    };
+    }
 
-    protected override renderListLabelRef = (t: OutputModelObjects.ListLabelRef): Lines => {
+    protected override renderListLabelRef(t: OutputModelObjects.ListLabelRef): Lines {
         return [
             `${this.renderContext(t)}.${this.renderListLabelName(t.escapedName)}`,
         ];
-    };
+    }
 
-    protected override renderLocalRef = (a: OutputModelObjects.LocalRef): Lines => {
+    protected override renderLocalRef(a: OutputModelObjects.LocalRef): Lines {
         return [
             `_localctx.${a.escapedName}`,
         ];
-    };
+    }
 
-    protected override renderNonLocalAttrRef = (s: OutputModelObjects.NonLocalAttrRef): Lines => {
+    protected override renderNonLocalAttrRef(s: OutputModelObjects.NonLocalAttrRef): Lines {
         return [
             `(getInvokingContext(${s.ruleIndex}) as! ${this.toTitleCase(s.ruleName)}Context).${s.escapedName}`,
         ];
-    };
+    }
 
-    protected override renderQRetValueRef = (a: OutputModelObjects.QRetValueRef): Lines => {
+    protected override renderQRetValueRef(a: OutputModelObjects.QRetValueRef): Lines {
         return [
             `${this.renderContext(a)}.${a.dict}.${a.escapedName}`,
         ];
-    };
+    }
 
-    protected override renderRetValueRef = (t: OutputModelObjects.RetValueRef): Lines => {
+    protected override renderRetValueRef(t: OutputModelObjects.RetValueRef): Lines {
         return [
             `_localctx.${t.escapedName}`,
         ];
-    };
+    }
 
-    protected override renderRulePropertyRef = (t: OutputModelObjects.RulePropertyRef): Lines => {
+    protected override renderRulePropertyRef(t: OutputModelObjects.RulePropertyRef): Lines {
         return [
             `${this.renderContext(t)}.${this.escapeIfNeeded(t.label)}`,
         ];
-    };
+    }
 
-    protected override renderRulePropertyRefCtx = (t: OutputModelObjects.RulePropertyRefCtx): Lines => {
+    protected override renderRulePropertyRefCtx(t: OutputModelObjects.RulePropertyRefCtx): Lines {
         return [
             `${this.renderContext(t)}.${this.escapeIfNeeded(t.label)}`,
         ];
-    };
+    }
 
-    protected override renderRulePropertyRefParser = (t: OutputModelObjects.RulePropertyRefParser): Lines => {
+    protected override renderRulePropertyRefParser(t: OutputModelObjects.RulePropertyRefParser): Lines {
         return [
             `self`,
         ];
-    };
+    }
 
-    protected override renderRulePropertyRefStart = (t: OutputModelObjects.RulePropertyRefStart): Lines => {
+    protected override renderRulePropertyRefStart(t: OutputModelObjects.RulePropertyRefStart): Lines {
         const ref = `${this.renderContext(t)}.${this.escapeIfNeeded(t.label)}`;
 
         return [`${ref}?.start`];
-    };
+    }
 
-    protected override renderRulePropertyRefStop = (t: OutputModelObjects.RulePropertyRefStop): Lines => {
+    protected override renderRulePropertyRefStop(t: OutputModelObjects.RulePropertyRefStop): Lines {
         const ref = `${this.renderContext(t)}.${this.escapeIfNeeded(t.label)}`;
 
         return [`${ref}?.stop`];
-    };
+    }
 
-    protected override renderRulePropertyRefText = (t: OutputModelObjects.RulePropertyRefText): Lines => {
+    protected override renderRulePropertyRefText(t: OutputModelObjects.RulePropertyRefText): Lines {
         const ref = `${this.renderContext(t)}.${this.escapeIfNeeded(t.label)}`;
 
         return [this.renderNilSafeAccess(ref, `try _input.getText(${ref}!.start, ${ref}!.stop)`, `""`)];
-    };
+    }
 
-    protected override renderSetAttr = (s: OutputModelObjects.SetAttr): Lines => {
+    protected override renderSetAttr(s: OutputModelObjects.SetAttr): Lines {
         const rhs = this.renderActionChunks(s.rhsChunks).join("");
 
         // The action splitter consumes the semicolon of the assignment, so it has to be re-added here.
         return [
             `${this.renderContext(s)}.${s.escapedName} = ${rhs};`,
         ];
-    };
+    }
 
-    protected override renderSetNonLocalAttr = (s: OutputModelObjects.SetNonLocalAttr): Lines => {
+    protected override renderSetNonLocalAttr(s: OutputModelObjects.SetNonLocalAttr): Lines {
         const rhs = this.renderActionChunks(s.rhsChunks).join("");
 
         const ctx = `(getInvokingContext(${s.ruleIndex}) as! ${this.toTitleCase(s.ruleName)}Context)`;
@@ -1595,74 +1605,78 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         return [
             `${ctx}.${s.escapedName} = ${rhs};`,
         ];
-    };
+    }
 
-    protected override renderThisRulePropertyRefCtx = (t: OutputModelObjects.ThisRulePropertyRefCtx): Lines => {
+    protected override renderThisRulePropertyRefCtx(t: OutputModelObjects.ThisRulePropertyRefCtx): Lines {
         return [
             `_localctx`,
         ];
-    };
+    }
 
-    protected override renderThisRulePropertyRefParser = (t: OutputModelObjects.ThisRulePropertyRefParser): Lines => {
+    protected override renderThisRulePropertyRefParser(t: OutputModelObjects.ThisRulePropertyRefParser): Lines {
         return [
             `self`,
         ];
-    };
+    }
 
-    protected override renderThisRulePropertyRefStart = (t: OutputModelObjects.ThisRulePropertyRefStart): Lines => {
+    protected override renderThisRulePropertyRefStart(t: OutputModelObjects.ThisRulePropertyRefStart): Lines {
         return [
             `_localctx.start`,
         ];
-    };
+    }
 
-    protected override renderThisRulePropertyRefStop = (t: OutputModelObjects.ThisRulePropertyRefStop): Lines => {
+    protected override renderThisRulePropertyRefStop(t: OutputModelObjects.ThisRulePropertyRefStop): Lines {
         return [
             `_localctx.stop`,
         ];
-    };
+    }
 
-    protected override renderThisRulePropertyRefText = (t: OutputModelObjects.ThisRulePropertyRefText): Lines => {
+    protected override renderThisRulePropertyRefText(t: OutputModelObjects.ThisRulePropertyRefText): Lines {
         return [
             `(try _input.getText(_localctx.start, try _input.LT(-1)))`,
         ];
-    };
+    }
 
-    protected override renderTokenPropertyRefChannel = (t: OutputModelObjects.TokenPropertyRefChannel): Lines => {
+    protected override renderTokenPropertyRefChannel(t: OutputModelObjects.TokenPropertyRefChannel): Lines {
         return [this.renderTokenProperty(t, "getChannel()", "0")];
-    };
+    }
 
-    protected override renderTokenPropertyRefIndex = (t: OutputModelObjects.TokenPropertyRefIndex): Lines => {
+    protected override renderTokenPropertyRefIndex(t: OutputModelObjects.TokenPropertyRefIndex): Lines {
         return [this.renderTokenProperty(t, "getTokenIndex()", "0")];
-    };
+    }
 
-    protected override renderTokenPropertyRefInt = (t: OutputModelObjects.TokenPropertyRefInt): Lines => {
+    protected override renderTokenPropertyRefInt(t: OutputModelObjects.TokenPropertyRefInt): Lines {
         const ref = `${this.renderContext(t)}.${this.escapeIfNeeded(t.label)}`;
 
         // Int(String) returns an optional, so fall back to 0 for text that is not a number.
         return [this.renderNilSafeAccess(ref, `(Int(${ref}!.getText()!) ?? 0)`, "0")];
-    };
+    }
 
-    protected override renderTokenPropertyRefLine = (t: OutputModelObjects.TokenPropertyRefLine): Lines => {
+    protected override renderTokenPropertyRefLine(t: OutputModelObjects.TokenPropertyRefLine): Lines {
         return [this.renderTokenProperty(t, "getLine()", "0")];
-    };
+    }
 
-    protected override renderTokenPropertyRefPos = (t: OutputModelObjects.TokenPropertyRefPos): Lines => {
+    protected override renderTokenPropertyRefPos(t: OutputModelObjects.TokenPropertyRefPos): Lines {
         return [this.renderTokenProperty(t, "getCharPositionInLine()", "0")];
-    };
+    }
 
-    protected override renderTokenPropertyRefText = (t: OutputModelObjects.TokenPropertyRefText): Lines => {
+    protected override renderTokenPropertyRefText(t: OutputModelObjects.TokenPropertyRefText): Lines {
         return [this.renderTokenProperty(t, "getText()!", `""`)];
-    };
+    }
 
-    protected override renderTokenPropertyRefType = (t: OutputModelObjects.TokenPropertyRefType): Lines => {
+    protected override renderTokenPropertyRefType(t: OutputModelObjects.TokenPropertyRefType): Lines {
         return [this.renderTokenProperty(t, "getType()", "0")];
-    };
+    }
 
-    protected override renderTokenRef = (t: OutputModelObjects.TokenRef): Lines => {
+    protected override renderTokenRef(t: OutputModelObjects.TokenRef): Lines {
         return [
             `${this.renderContext(t)}.${t.escapedName}`,
         ];
-    };
+    }
+
+    protected override escapeCodePoint(codePoint: number): string {
+        return `\\u{${codePoint.toString(16).toUpperCase().padStart(4, "0")}}`;
+    }
 
     /** @returns The access level for members which may be overridden (`open` unless the grammar says otherwise). */
     private get openLevel(): string {
@@ -2164,7 +2178,7 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         return offset !== 0n ? `(${shiftAmount} - ${offset})` : shiftAmount;
     }
 
-    private renderCommonSetStuff = (m: OutputModelObjects.MatchSet, invert: boolean): Lines => {
+    private renderCommonSetStuff(m: OutputModelObjects.MatchSet, invert: boolean): Lines {
         const result: Lines = this.startRendering("CommonSetStuff");
 
         result.push(`setState(${m.stateNumber})`);
@@ -2193,7 +2207,7 @@ export class SwiftTargetGenerator extends GeneratorBase implements ITargetGenera
         );
 
         return this.endRendering("CommonSetStuff", result);
-    };
+    }
 
     /**
      * Renders the parameter list for a rule function.
